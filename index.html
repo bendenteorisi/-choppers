@@ -168,7 +168,7 @@
     isolation: isolate;
     width: 100%;
     max-width: 1920px;
-    min-height: max(620px, calc(100svh - var(--header-height)));
+    min-height: clamp(500px, 51vw, 790px);
     margin: 0 auto;
     padding: 28px clamp(8px, 3.2vw, 52px) 34px;
     display: grid;
@@ -313,7 +313,7 @@
     .header-actions { gap: 8px; }
     .menu-toggle { height: 36px; gap: 5px; }
     .menu-toggle span { height: 3px; }
-    .hero { min-height: max(440px, calc(100svh - var(--header-height))); grid-template-columns: minmax(0, 45%) minmax(0, 55%); padding-inline: 12px; }
+    .hero { min-height: clamp(420px, 51vw, 570px); grid-template-columns: minmax(0, 44%) minmax(0, 56%); padding-inline: 12px; align-items: center; }
     .logo-wrap { width: clamp(92px, 20vw, 215px); margin-bottom: 9px; }
     .hero-title { font-size: clamp(32px, 7.1vw, 80px); }
     .script-title { font-size: clamp(28px, 6.1vw, 70px); margin-bottom: 18px; }
@@ -332,20 +332,18 @@
     .menu-toggle span { height: 2.5px; }
     .mobile-nav { top: var(--header-height); right: 8px; }
     .hero {
-      /* Keep the two-column composition, but anchor it directly below the header.
-         A full-screen min-height combined with centered alignment pushed it halfway
-         down tall phone screens. */
-      height: calc(100svh - var(--header-height));
-      min-height: 0;
-      grid-template-columns: minmax(0, 45%) minmax(0, 55%);
-      padding: 8px 7px 0;
-      align-items: start;
+      /* Keep two columns on phones too. Height follows the artwork, not the full viewport. */
+      height: auto;
+      min-height: clamp(380px, 88vw, 500px);
+      grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+      padding: 8px 7px 12px;
+      align-items: center;
     }
     .hero-copy {
       width: 100%;
       padding: 0 1px;
-      margin-top: 13px;
-      align-self: start;
+      margin-top: 0;
+      align-self: center;
       transform: none;
     }
     .logo-wrap { width: clamp(86px, 24vw, 145px); margin-bottom: 7px; }
@@ -375,12 +373,13 @@
     .language-switch { font-size: 9px; gap: 2px; }
     .menu-toggle { width: 18px; }
     .hero {
+      min-height: 360px;
       grid-template-columns: minmax(0, 46%) minmax(0, 54%);
       padding-inline: 5px;
-      align-items: start;
+      align-items: center;
     }
-    .hero-copy { margin-top: 13px; align-self: start; }
-    .hero-visual { align-self: start; }
+    .hero-copy { margin-top: 0; align-self: center; }
+    .hero-visual { align-self: center; }
     .logo-wrap { width: clamp(82px, 24vw, 94px); }
     .hero-title { font-size: clamp(23px, 7.4vw, 30px); }
     .script-title { font-size: clamp(22px, 6.5vw, 27px); }
