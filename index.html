@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Lobster&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cream: #fbf2e3;
+      --cream: #f3e6d1;
       --teal: #07534f;
       --teal-deep: #034944;
       --red: #a90e20;
@@ -154,8 +154,22 @@
       display: flex;
       align-items: center;
       padding: 34px 0 50px;
-      background: var(--cream);
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(255,255,255,.52), transparent 38%),
+        radial-gradient(ellipse at 82% 82%, rgba(151,104,48,.075), transparent 42%),
+        linear-gradient(135deg, #f6ecd9 0%, #f1e3ce 100%);
       overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      opacity: .12;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      background-size: 190px 190px;
     }
     .hero-copy {
       position: relative;
@@ -352,6 +366,94 @@
       .menu-toggle { width: 30px; }
       .hero-title { font-size: 56px; }
       .script-title { font-size: 48px; }
+    }
+
+    /* Tablet and phone layout: keep every hero element centered as one column. */
+    @media (max-width: 1120px) {
+      :root { --header-height: 68px; }
+      .site-header { height: var(--header-height); padding: 0 clamp(16px, 4vw, 28px); gap: 12px; }
+      .wordmark { font-size: clamp(23px, 3.5vw, 28px); }
+      .desktop-nav { display: none; }
+      .header-actions { margin-left: auto; gap: 13px; }
+      .language-switch { font-size: 17px; gap: 6px; }
+      .action-divider { height: 25px; }
+      .menu-toggle { width: 35px; height: 38px; gap: 6px; }
+      .menu-toggle span { height: 3px; }
+      .mobile-nav { top: var(--header-height); right: 14px; }
+
+      .hero {
+        min-height: 0;
+        padding: 30px 18px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .hero-copy {
+        width: 100%;
+        max-width: 590px;
+        margin: 0;
+        align-items: center;
+        text-align: center;
+        transform: none;
+      }
+      .logo-wrap {
+        width: clamp(150px, 35vw, 195px);
+        margin-bottom: 10px;
+      }
+      .logo-wrap::before, .logo-wrap::after {
+        width: clamp(34px, 7vw, 62px);
+        height: 22px;
+      }
+      .logo-wrap::before { right: calc(100% + 8px); }
+      .logo-wrap::after { left: calc(100% + 8px); }
+      .eyebrow {
+        font-size: clamp(12px, 1.8vw, 16px);
+        letter-spacing: .27em;
+        text-indent: .27em;
+        margin-bottom: 0;
+      }
+      .hero-title {
+        max-width: 100%;
+        font-size: clamp(56px, 8vw, 82px);
+        line-height: .96;
+      }
+      .script-title {
+        font-size: clamp(49px, 7vw, 72px);
+        margin: 0 0 22px 12px;
+      }
+      .menu-cta {
+        min-width: 238px;
+        min-height: 55px;
+        padding: 9px 26px 10px 30px;
+        gap: 20px;
+        font-size: 22px;
+      }
+      .menu-cta svg { width: 26px; }
+      .hero-visual {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: min(100%, 640px);
+        max-width: 640px;
+        height: auto;
+        margin: 4px auto 0;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .site-header { padding-inline: 14px; }
+      .wordmark { font-size: 24px; }
+      .header-actions { gap: 9px; }
+      .language-switch { font-size: 15px; }
+      .menu-toggle { width: 30px; }
+      .hero { padding-inline: 14px; padding-top: 24px; }
+      .logo-wrap { width: 150px; }
+      .hero-title { font-size: clamp(52px, 14vw, 60px); }
+      .script-title { font-size: clamp(46px, 12.7vw, 54px); }
+      .hero-visual { width: 106%; max-width: 520px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
