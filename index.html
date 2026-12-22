@@ -332,23 +332,39 @@
     .menu-toggle span { height: 2.5px; }
     .mobile-nav { top: var(--header-height); right: 8px; }
     .hero {
-      min-height: max(390px, calc(100svh - var(--header-height)));
+      /* Keep the two-column composition, but anchor it directly below the header.
+         A full-screen min-height combined with centered alignment pushed it halfway
+         down tall phone screens. */
+      height: calc(100svh - var(--header-height));
+      min-height: 0;
       grid-template-columns: minmax(0, 45%) minmax(0, 55%);
-      padding: 18px 7px 22px;
-      align-items: center;
+      padding: 8px 7px 0;
+      align-items: start;
     }
-    .hero-copy { width: 100%; padding: 0 1px; transform: none; }
-    .logo-wrap { width: clamp(72px, 20vw, 145px); margin-bottom: 7px; }
-    .logo-wrap::before, .logo-wrap::after { width: clamp(15px, 4.5vw, 32px); height: 17px; }
+    .hero-copy {
+      width: 100%;
+      padding: 0 1px;
+      margin-top: 13px;
+      align-self: start;
+      transform: none;
+    }
+    .logo-wrap { width: clamp(86px, 24vw, 145px); margin-bottom: 7px; }
+    .logo-wrap::before, .logo-wrap::after { width: clamp(20px, 6vw, 38px); height: 17px; }
     .logo-wrap::before { right: calc(100% + 3px); }
     .logo-wrap::after { left: calc(100% + 3px); }
     .eyebrow { font-size: clamp(6.5px, 1.65vw, 12px); letter-spacing: .17em; text-indent: .17em; margin-bottom: 0; }
-    .hero-title { font-size: clamp(23px, 7.1vw, 52px); line-height: .98; letter-spacing: -.075em; }
-    .script-title { font-size: clamp(22px, 6.1vw, 45px); margin: 1px 0 14px 3px; }
+    .hero-title { font-size: clamp(24px, 7.6vw, 56px); line-height: .98; letter-spacing: -.075em; }
+    .script-title { font-size: clamp(23px, 6.5vw, 48px); margin: 1px 0 14px 3px; }
     .script-title::after { height: 4px; border-bottom-width: 3px; bottom: -3px; }
     .menu-cta { min-width: 0; width: min(100%, clamp(108px, 21vw, 160px)); min-height: clamp(34px, 5.4vw, 43px); padding: 6px 8px; gap: 7px; font-size: clamp(10px, 1.8vw, 14px); }
     .menu-cta svg { width: 15px; height: 13px; }
-    .hero-visual { width: 112%; margin: 0 0 0 -6%; align-self: center; }
+    .hero-visual {
+      width: 116%;
+      max-width: none;
+      margin: 0 0 0 -8%;
+      align-self: start;
+      transform: translateY(1px);
+    }
   }
   @media (max-width: 390px) {
     .site-header { padding-inline: 6px; gap: 3px; }
@@ -358,10 +374,16 @@
     .header-actions { gap: 2px; }
     .language-switch { font-size: 9px; gap: 2px; }
     .menu-toggle { width: 18px; }
-    .hero { grid-template-columns: minmax(0, 46%) minmax(0, 54%); padding-inline: 5px; }
-    .logo-wrap { width: clamp(68px, 19vw, 78px); }
-    .hero-title { font-size: clamp(21px, 6.8vw, 27px); }
-    .script-title { font-size: clamp(20px, 5.9vw, 24px); }
+    .hero {
+      grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+      padding-inline: 5px;
+      align-items: start;
+    }
+    .hero-copy { margin-top: 13px; align-self: start; }
+    .hero-visual { align-self: start; }
+    .logo-wrap { width: clamp(82px, 24vw, 94px); }
+    .hero-title { font-size: clamp(23px, 7.4vw, 30px); }
+    .script-title { font-size: clamp(22px, 6.5vw, 27px); }
     .menu-cta { width: min(100%, 112px); font-size: 9px; gap: 5px; }
     .menu-cta svg { width: 12px; }
   }
@@ -405,7 +427,7 @@
     <section class="hero" aria-label="NY.Choppers introduction">
       <div class="hero-copy">
         <div class="logo-wrap">
-          <img src="assets/choppers-logo-clean.png?v=5" alt="Choppers — American Style Chopped Sandwiches logo" />
+          <img src="assets/choppers-logo-clean.png?v=6" alt="Choppers — American Style Chopped Sandwiches logo" />
         </div>
         <p class="eyebrow">AMERICAN STYLE</p>
         <h1 class="hero-title">CHOPPED</h1>
@@ -417,7 +439,7 @@
           </svg>
         </a>
       </div>
-      <img class="hero-visual" src="assets/sandwich.png?v=5" alt="Choppers imzalı ambalajında, ikiye kesilmiş Amerikan usulü sandviç" />
+      <img class="hero-visual" src="assets/sandwich.png?v=6" alt="Choppers imzalı ambalajında, ikiye kesilmiş Amerikan usulü sandviç" />
     </section>
   </main>
 
