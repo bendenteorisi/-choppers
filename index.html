@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#07534f" />
+  <meta name="theme-color" content="#06415c" />
   <meta name="description" content="NY.Choppers — American Style Chopped Sandwiches." />
   <title>NY.Choppers — American Style Chopped Sandwiches</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,6 +13,7 @@
   :root {
     --cream: #f2e6d2;
     --teal: #07534f;
+    --navy: #06415c;
     --red: #a90e20;
     --ink: #074f4c;
     --header-height: 80px;
@@ -55,8 +56,8 @@
     gap: clamp(12px, 2.4vw, 38px);
     color: #fff9ec;
     background:
-      radial-gradient(ellipse at 18% 10%, rgba(34,127,112,.22), transparent 31%),
-      linear-gradient(105deg, #064e49, #075b56 55%, #034b47);
+      radial-gradient(ellipse at 18% 10%, rgba(89,139,158,.18), transparent 31%),
+      linear-gradient(105deg, #05394f, var(--navy) 55%, #04384f);
     box-shadow: 0 2px 0 rgba(0,0,0,.05);
   }
   .wordmark {
@@ -150,7 +151,7 @@
     gap: 19px;
     padding: 25px 27px 28px;
     color: #fff9ec;
-    background: #064e49;
+    background: var(--navy);
     border-top: 1px solid rgba(255,255,255,.18);
     box-shadow: 0 14px 28px rgba(0,0,0,.2);
     opacity: 0;
@@ -404,9 +405,9 @@
 
     <div class="header-actions">
       <div class="language-switch" aria-label="Language selector">
-        <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
         <span class="language-divider">|</span>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
       </div>
       <span class="action-divider" aria-hidden="true"></span>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
@@ -432,7 +433,7 @@
         <h1 class="hero-title">CHOPPED</h1>
         <div class="script-title">Sandwiches</div>
         <a class="menu-cta" href="#menu">
-          <span data-i18n="cta">MENÜYÜ GÖR</span>
+          <span data-i18n="cta">VIEW MENU</span>
           <svg viewBox="0 0 32 22" fill="none" aria-hidden="true">
             <path d="M2 11H27M18 2L27 11L18 20" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -449,17 +450,24 @@
     };
 
     const langButtons = document.querySelectorAll('[data-lang]');
-    langButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const language = button.dataset.lang;
-        document.documentElement.lang = language;
-        document.querySelectorAll('[data-i18n]').forEach((element) => {
-          element.textContent = copy[language][element.dataset.i18n];
-        });
-        langButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-        document.querySelector('.menu-toggle').setAttribute('aria-label', copy[language].menuLabel);
+
+    function setLanguage(language) {
+      document.documentElement.lang = language;
+      document.querySelectorAll('[data-i18n]').forEach((element) => {
+        element.textContent = copy[language][element.dataset.i18n];
       });
+      langButtons.forEach((item) => {
+        item.setAttribute('aria-pressed', String(item.dataset.lang === language));
+      });
+      document.querySelector('.menu-toggle').setAttribute('aria-label', copy[language].menuLabel);
+    }
+
+    langButtons.forEach((button) => {
+      button.addEventListener('click', () => setLanguage(button.dataset.lang));
     });
+
+    // Apply the default language during the initial page load as well as on later switches.
+    setLanguage('en');
 
     const toggle = document.querySelector('.menu-toggle');
     const mobileNav = document.querySelector('.mobile-nav');
