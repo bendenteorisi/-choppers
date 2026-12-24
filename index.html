@@ -387,8 +387,23 @@
     .menu-cta { width: min(100%, 112px); font-size: 9px; gap: 5px; }
     .menu-cta svg { width: 12px; }
   }
+  /* Seamless, text-free checkerboard transition below the hero. */
+  .checker-transition {
+    width: 100%;
+    height: clamp(34px, 3.6vw, 52px);
+    overflow: hidden;
+    background-color: #fff8eb;
+    background-image: conic-gradient(var(--red) 0 25%, #fff8eb 0 50%, var(--red) 0 75%, #fff8eb 0);
+    background-size: 52px 52px;
+    animation: checker-belt 1.35s linear infinite;
+  }
+  @keyframes checker-belt {
+    to { background-position: -52px 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    .checker-transition { animation: none; }
   }
 </style>
 </head>
@@ -441,6 +456,7 @@
       </div>
       <img class="hero-visual" src="assets/sandwich.png?v=6" alt="Choppers imzalı ambalajında, ikiye kesilmiş Amerikan usulü sandviç" />
     </section>
+    <div class="checker-transition" aria-hidden="true"></div>
   </main>
 
   <script>
