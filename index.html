@@ -277,6 +277,11 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    user-select: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -298,13 +303,67 @@
     transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
   }
   .menu-cta:hover { transform: translateY(-3px); background: #bd1428; box-shadow: 0 8px 18px rgba(169,14,32,.18); }
-  .menu-cta > span,
-  .menu-cta > svg { position: relative; z-index: 2; }
+  .menu-cta:focus { outline: none; }
+  .menu-cta:focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 4px;
+  }
+  .menu-cta > .cta-label,
+  .menu-cta > svg { position: relative; z-index: 4; transition: opacity .06s ease; }
+
+  /* Two independently clipped button halves; they separate along the blade cut. */
+  .cta-slice {
+    position: absolute;
+    inset: 0;
+    display: none;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--red);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .cta-slice--left {
+    clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  }
+  .cta-slice--right {
+    clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+  }
+  .cta-slice-content {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.6vw, 24px);
+    padding: 9px clamp(10px, 2.2vw, 34px);
+    color: #fff9ed;
+    font-family: 'Oswald', sans-serif;
+    font-size: inherit;
+    font-weight: 500;
+    letter-spacing: .4px;
+    white-space: nowrap;
+  }
+  .menu-cta.is-cut .cta-slice { display: block; }
+  .menu-cta.is-cut > .cta-label,
+  .menu-cta.is-cut > svg { opacity: 0; }
+  .menu-cta.is-cut .cta-slice--left { animation: slice-left .58s cubic-bezier(.2,.75,.25,1); }
+  .menu-cta.is-cut .cta-slice--right { animation: slice-right .58s cubic-bezier(.2,.75,.25,1); }
+  @keyframes slice-left {
+    0%, 43% { transform: translate(0,0) rotate(0); }
+    60%, 78% { transform: translate(-10px,-4px) rotate(-1.2deg); }
+    100% { transform: translate(0,0) rotate(0); }
+  }
+  @keyframes slice-right {
+    0%, 43% { transform: translate(0,0) rotate(0); }
+    60%, 78% { transform: translate(10px,4px) rotate(1.2deg); }
+    100% { transform: translate(0,0) rotate(0); }
+  }
   .menu-cta::before,
   .menu-cta::after {
     content: '';
     position: absolute;
-    z-index: 1;
+    z-index: 5;
     top: -42%;
     height: 184%;
     pointer-events: none;
@@ -331,7 +390,12 @@
     box-shadow: 0 0 5px 1px rgba(255,249,237,.7);
     transform: rotate(-10deg) translateX(-900%);
   }
-  .menu-cta.is-cut { animation: knife-cut-impact .58s ease-out; }
+  .menu-cta.is-cut {
+    animation: knife-cut-impact .58s ease-out;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+  }
   .menu-cta.is-cut::before { animation: knife-blade-sweep .52s ease-out; }
   .menu-cta.is-cut::after { animation: knife-cut-line .48s ease-out; }
   @keyframes knife-blade-sweep {
@@ -487,7 +551,8 @@
     .checker-transition { animation: none; }
     .menu-cta.is-cut { animation: none; }
     .menu-cta.is-cut::before,
-    .menu-cta.is-cut::after { animation: none; }
+    .menu-cta.is-cut::after,
+    .menu-cta.is-cut .cta-slice { animation: none; }
   }
 </style>
 </head>
@@ -532,7 +597,23 @@
         <h1 class="hero-title">CHOPPED</h1>
         <div class="script-title">Sandwiches</div>
         <a class="menu-cta" href="#menu">
-          <span data-i18n="cta">VIEW MENU</span>
+          <span class="cta-slice cta-slice--left" aria-hidden="true">
+            <span class="cta-slice-content">
+              <span data-i18n="cta">VIEW MENU</span>
+              <svg viewBox="0 0 32 22" fill="none" aria-hidden="true">
+                <path d="M2 11H27M18 2L27 11L18 20" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </span>
+          <span class="cta-slice cta-slice--right" aria-hidden="true">
+            <span class="cta-slice-content">
+              <span data-i18n="cta">VIEW MENU</span>
+              <svg viewBox="0 0 32 22" fill="none" aria-hidden="true">
+                <path d="M2 11H27M18 2L27 11L18 20" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </span>
+          <span class="cta-label" data-i18n="cta">VIEW MENU</span>
           <svg viewBox="0 0 32 22" fill="none" aria-hidden="true">
             <path d="M2 11H27M18 2L27 11L18 20" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
