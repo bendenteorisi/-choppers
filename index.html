@@ -274,6 +274,9 @@
     transform: rotate(-1.5deg);
   }
   .menu-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -295,6 +298,61 @@
     transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
   }
   .menu-cta:hover { transform: translateY(-3px); background: #bd1428; box-shadow: 0 8px 18px rgba(169,14,32,.18); }
+  .menu-cta > span,
+  .menu-cta > svg { position: relative; z-index: 2; }
+  .menu-cta::before,
+  .menu-cta::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -42%;
+    height: 184%;
+    pointer-events: none;
+    opacity: 0;
+  }
+  /* A brief metallic blade glint sweeps diagonally across the button on click. */
+  .menu-cta::before {
+    left: -34%;
+    width: 34%;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,.20) 24%,
+      rgba(255,255,255,.96) 48%,
+      rgba(255,255,255,.58) 57%,
+      rgba(255,255,255,0) 100%);
+    clip-path: polygon(0 0, 100% 43%, 100% 57%, 0 100%);
+    transform: rotate(-10deg) translateX(-120%);
+  }
+  /* The thin bright edge is the visible cut line left by the blade. */
+  .menu-cta::after {
+    left: -12%;
+    width: 2px;
+    background: rgba(255,249,237,.98);
+    box-shadow: 0 0 5px 1px rgba(255,249,237,.7);
+    transform: rotate(-10deg) translateX(-900%);
+  }
+  .menu-cta.is-cut { animation: knife-cut-impact .58s ease-out; }
+  .menu-cta.is-cut::before { animation: knife-blade-sweep .52s ease-out; }
+  .menu-cta.is-cut::after { animation: knife-cut-line .48s ease-out; }
+  @keyframes knife-blade-sweep {
+    0% { opacity: 0; transform: rotate(-10deg) translateX(-120%); }
+    12% { opacity: 1; }
+    72% { opacity: .95; transform: rotate(-10deg) translateX(470%); }
+    100% { opacity: 0; transform: rotate(-10deg) translateX(610%); }
+  }
+  @keyframes knife-cut-line {
+    0% { opacity: 0; transform: rotate(-10deg) translateX(-900%); }
+    16% { opacity: .95; }
+    76% { opacity: .85; transform: rotate(-10deg) translateX(19800%); }
+    100% { opacity: 0; transform: rotate(-10deg) translateX(21800%); }
+  }
+  @keyframes knife-cut-impact {
+    0%, 100% { transform: translateX(0) scale(1); }
+    42% { transform: translateX(0) scale(1); }
+    56% { transform: translateX(-2px) rotate(-.45deg) scale(.995); }
+    70% { transform: translateX(2px) rotate(.45deg) scale(.995); }
+    84% { transform: translateX(-1px) rotate(-.2deg) scale(1); }
+  }
   .menu-cta svg { width: clamp(16px, 2vw, 30px); height: 22px; flex: 0 0 auto; }
   .hero-visual {
     position: relative;
@@ -427,6 +485,9 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     .checker-transition { animation: none; }
+    .menu-cta.is-cut { animation: none; }
+    .menu-cta.is-cut::before,
+    .menu-cta.is-cut::after { animation: none; }
   }
 </style>
 </head>
@@ -520,6 +581,19 @@
         toggle.setAttribute('aria-expanded', 'false');
         mobileNav.classList.remove('is-open');
       });
+    });
+
+    // Replay the short knife-slice effect on every VIEW MENU click; keep the link action intact.
+    const menuCta = document.querySelector('.menu-cta');
+    menuCta.addEventListener('click', () => {
+      menuCta.classList.remove('is-cut');
+      void menuCta.offsetWidth;
+      menuCta.classList.add('is-cut');
+    });
+    menuCta.addEventListener('animationend', (event) => {
+      if (event.target === menuCta && event.animationName === 'knife-cut-impact') {
+        menuCta.classList.remove('is-cut');
+      }
     });
   </script>
 </body>
