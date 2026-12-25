@@ -347,8 +347,8 @@
   .menu-cta.is-cut .cta-slice { display: block; }
   .menu-cta.is-cut > .cta-label,
   .menu-cta.is-cut > svg { opacity: 0; }
-  .menu-cta.is-cut .cta-slice--left { animation: slice-left .58s cubic-bezier(.2,.75,.25,1); }
-  .menu-cta.is-cut .cta-slice--right { animation: slice-right .58s cubic-bezier(.2,.75,.25,1); }
+  .menu-cta.is-cut .cta-slice--left { animation: slice-left .66s cubic-bezier(.2,.75,.25,1); }
+  .menu-cta.is-cut .cta-slice--right { animation: slice-right .66s cubic-bezier(.2,.75,.25,1); }
   @keyframes slice-left {
     0%, 43% { transform: translate(0,0) rotate(0); }
     60%, 78% { transform: translate(-10px,-4px) rotate(-1.2deg); }
@@ -391,13 +391,13 @@
     transform: rotate(-10deg) translateX(-900%);
   }
   .menu-cta.is-cut {
-    animation: knife-cut-impact .58s ease-out;
+    animation: knife-cut-impact .66s ease-out;
     background: transparent;
     box-shadow: none;
     transition: none;
   }
-  .menu-cta.is-cut::before { animation: knife-blade-sweep .52s ease-out; }
-  .menu-cta.is-cut::after { animation: knife-cut-line .48s ease-out; }
+  .menu-cta.is-cut::before { animation: knife-blade-sweep .60s ease-out; }
+  .menu-cta.is-cut::after { animation: knife-cut-line .56s ease-out; }
   @keyframes knife-blade-sweep {
     0% { opacity: 0; transform: rotate(-10deg) translateX(-120%); }
     12% { opacity: 1; }
