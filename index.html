@@ -14,7 +14,7 @@
     --cream: #f2e6d2;
     --teal: #07534f;
     --navy: #06415c;
-    --red: #a90e20;
+    --red: #7d0108;
     --ink: #074f4c;
     --header-height: 80px;
   }
@@ -221,11 +221,11 @@
       transparent 17px 21px,
       var(--red) 21px 27px,
       transparent 27px 28px);
-    transform: skewX(-13deg);
+    transform: skewX(13deg);
     pointer-events: none;
   }
   .logo-wrap::before { right: calc(100% + 8px); }
-  .logo-wrap::after { left: calc(100% + 8px); }
+  .logo-wrap::after { left: calc(100% + 8px); transform: skewX(-13deg); }
   .eyebrow {
     margin: 0 0 -4px;
     color: #07534f;
@@ -323,7 +323,7 @@
     box-shadow: 0 4px 0 rgba(113,0,13,.08);
     transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
   }
-  .menu-cta:hover { transform: translateY(-3px); background: #bd1428; box-shadow: 0 8px 18px rgba(169,14,32,.18); }
+  .menu-cta:hover { transform: translateY(-3px); background: var(--red); box-shadow: 0 8px 18px rgba(125,1,8,.18); }
   .menu-cta:focus { outline: none; }
   .menu-cta:focus-visible {
     outline: 3px solid var(--navy);
@@ -561,7 +561,7 @@
     overflow: hidden;
     background-color: #fff8eb;
     /* Two clean rows of true 20x20 square checker tiles. */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23fff8eb'/%3E%3Crect x='0' y='0' width='20' height='20' fill='%23a90e20'/%3E%3Crect x='20' y='20' width='20' height='20' fill='%23a90e20'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23fff8eb'/%3E%3Crect x='0' y='0' width='20' height='20' fill='%237d0108'/%3E%3Crect x='20' y='20' width='20' height='20' fill='%237d0108'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 40px 40px;
     background-position: 0 0;
@@ -658,10 +658,10 @@
         var(--red) 10px 15px,
         transparent 15px 19px,
         var(--red) 19px 24px);
-      transform: skewX(-13deg);
+      transform: skewX(13deg);
     }
     .logo-wrap::before { right: calc(100% + 9px); }
-    .logo-wrap::after { left: calc(100% + 9px); }
+    .logo-wrap::after { left: calc(100% + 9px); transform: skewX(-13deg); }
 
     .eyebrow {
       order: 2;
