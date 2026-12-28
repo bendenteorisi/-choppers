@@ -579,6 +579,160 @@
     .menu-cta.is-cut::after,
     .menu-cta.is-cut .cta-slice { animation: none; }
   }
+
+
+  /* MOBILE-ONLY HERO REDESIGN — desktop layout above remains untouched. */
+  @media (max-width: 760px) {
+    :root { --header-height: 62px; }
+
+    .site-header {
+      height: var(--header-height);
+      padding: 0 14px;
+      gap: 8px;
+    }
+    .wordmark {
+      font-size: clamp(20px, 5.7vw, 26px);
+      letter-spacing: -.8px;
+    }
+    .desktop-nav { display: none; }
+    .header-actions {
+      margin-left: auto;
+      gap: clamp(9px, 2.4vw, 14px);
+    }
+    .language-switch {
+      gap: 4px;
+      font-size: 13px;
+    }
+    .action-divider { height: 25px; }
+    .menu-toggle {
+      width: 27px;
+      height: 34px;
+      gap: 5px;
+    }
+    .menu-toggle span { height: 3px; }
+    .mobile-nav {
+      top: var(--header-height);
+      right: 10px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      margin: 0 auto;
+      padding: 25px 18px 30px;
+      overflow: visible;
+    }
+    /* Flatten the copy wrapper so the CTA can sit after the sandwich image. */
+    .hero-copy { display: contents; }
+
+    .logo-wrap {
+      order: 1;
+      width: clamp(150px, 43vw, 205px);
+      margin: 0 auto 18px;
+      flex: 0 0 auto;
+    }
+    .logo-wrap::before,
+    .logo-wrap::after {
+      top: 46%;
+      width: clamp(42px, 15vw, 68px);
+      height: 24px;
+      background: linear-gradient(to bottom,
+        transparent 0 1px,
+        var(--red) 1px 6px,
+        transparent 6px 10px,
+        var(--red) 10px 15px,
+        transparent 15px 19px,
+        var(--red) 19px 24px);
+      transform: skewX(-13deg);
+    }
+    .logo-wrap::before { right: calc(100% + 9px); }
+    .logo-wrap::after { left: calc(100% + 9px); }
+
+    .eyebrow {
+      order: 2;
+      margin: 0 0 2px;
+      font-size: clamp(10px, 2.7vw, 13px);
+      line-height: 1.3;
+      letter-spacing: .25em;
+      text-indent: .25em;
+    }
+    .hero-title {
+      order: 3;
+      margin: 0;
+      font-size: clamp(45px, 14.8vw, 64px);
+      line-height: .96;
+      letter-spacing: -.07em;
+    }
+    .script-title {
+      order: 4;
+      margin: 0 0 19px 4px;
+      font-size: clamp(43px, 14vw, 62px);
+      line-height: .98;
+      white-space: nowrap;
+    }
+    .script-title::after {
+      bottom: -4px;
+      height: 5px;
+      border-bottom-width: 4px;
+    }
+    .hero-tagline {
+      order: 5;
+      gap: clamp(7px, 2.2vw, 12px);
+      margin: 0 0 8px;
+      font-size: clamp(12px, 3.25vw, 15px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .hero-tagline::before,
+    .hero-tagline::after {
+      width: clamp(12px, 4.5vw, 23px);
+      height: 2px;
+    }
+
+    .hero-visual {
+      order: 6;
+      display: block;
+      width: min(108%, 540px);
+      max-width: none;
+      height: auto;
+      margin: 0 0 13px;
+      align-self: center;
+      object-fit: contain;
+      transform: none;
+    }
+    .menu-cta {
+      order: 7;
+      width: min(74vw, 330px);
+      min-width: 0;
+      min-height: clamp(50px, 13vw, 60px);
+      margin: 0 auto;
+      padding: 9px 18px;
+      gap: 15px;
+      font-size: clamp(17px, 4.8vw, 21px);
+    }
+    .menu-cta svg { width: 25px; height: 20px; }
+    .cta-slice-content { gap: 15px; }
+
+    .checker-transition {
+      margin-top: 2px;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .hero { padding: 22px 14px 27px; }
+    .logo-wrap { width: clamp(142px, 42vw, 164px); }
+    .hero-title { font-size: clamp(42px, 14.5vw, 56px); }
+    .script-title { font-size: clamp(40px, 13.5vw, 53px); }
+    .hero-visual { width: min(110%, 430px); }
+    .menu-cta { width: min(76vw, 300px); }
+  }
+
 </style>
 </head>
 <body>
