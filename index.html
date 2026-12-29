@@ -808,7 +808,7 @@
     content: '';
     position: absolute;
     z-index: -1;
-    left: 50%;
+    left: 42%;
     top: 47%;
     width: min(78%, 760px);
     aspect-ratio: 1.55;
@@ -877,7 +877,7 @@
       height: clamp(380px, 112vw, 520px);
       margin: 2px 0 0;
     }
-    .chopomatic-stage::before { width: 96%; top: 47%; }
+    .chopomatic-stage::before { left: 36%; width: 96%; top: 47%; }
     .chopomatic-stage::after { width: 68%; bottom: 8%; height: 26px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1235,7 +1235,7 @@
 
             // Nudge the fixed model slightly left within the canvas (camera-space horizontal).
             const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.12);
+            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
 
             if (loading) loading.classList.add('is-hidden');
