@@ -760,7 +760,8 @@
   .chopomatic-heading {
     position: relative;
     z-index: 2;
-    margin: 0 auto;
+    width: min(68%, 760px);
+    margin: 0;
     text-align: center;
   }
   .chopomatic-kicker {
@@ -796,9 +797,9 @@
   }
   .chopomatic-stage {
     position: relative;
-    width: min(100%, 1120px);
+    width: min(68%, 760px);
     height: clamp(420px, 47vw, 650px);
-    margin: 0 auto;
+    margin: 0;
     isolation: isolate;
     touch-action: pan-y;
   }
@@ -833,10 +834,11 @@
     width: 100%;
     height: 100%;
     outline: none;
-    cursor: grab;
+    cursor: default;
+    pointer-events: none;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
   }
-  #chopomatic-canvas:active { cursor: grabbing; }
   .chopomatic-loading {
     position: absolute;
     left: 50%;
@@ -851,41 +853,31 @@
     white-space: nowrap;
   }
   .chopomatic-loading.is-hidden { display: none; }
-  .chopomatic-credit {
-    margin: -3px auto 0;
-    color: rgba(35, 52, 48, .62);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .chopomatic-credit a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .chopomatic-credit a:hover { color: var(--red); }
   @media (max-width: 760px) {
     .chopomatic-section {
       padding: 30px 10px 44px;
+    }
+    .chopomatic-heading {
+      width: 82%;
+      margin: 0;
+      text-align: center;
     }
     .chopomatic-kicker {
       font-size: 10px;
       margin-bottom: 5px;
     }
     .chopomatic-title {
-      font-size: clamp(30px, 8.4vw, 43px);
+      font-size: clamp(27px, 7.6vw, 39px);
       letter-spacing: -.05em;
     }
     .chopomatic-heading::after { margin-top: 11px; height: 3px; }
     .chopomatic-stage {
-      width: 100%;
-      height: clamp(390px, 112vw, 520px);
-      margin-top: 2px;
+      width: 82%;
+      height: clamp(380px, 112vw, 520px);
+      margin: 2px 0 0;
     }
     .chopomatic-stage::before { width: 96%; top: 47%; }
     .chopomatic-stage::after { width: 68%; bottom: 8%; height: 26px; }
-    .chopomatic-credit { max-width: 92%; font-size: 9px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #chopomatic-canvas { cursor: default; }
@@ -967,12 +959,10 @@
         <h2 class="chopomatic-title" id="chopomatic-title">THE <span>CHOP-O-MATIC</span></h2>
       </div>
       <div class="chopomatic-stage" id="chopomatic-stage">
-        <canvas id="chopomatic-canvas" aria-label="Three-dimensional CHOP-O-MATIC machine. Drag to inspect it."></canvas>
+        <canvas id="chopomatic-canvas" aria-label="CHOP-O-MATIC machine, shown from a fixed angle."></canvas>
         <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
       </div>
-      <p class="chopomatic-credit">
-        Original 3D model: <a href="https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453" target="_blank" rel="noopener noreferrer">Washing Machine by re1monsen</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-      </p>
+      <!-- Footer attribution to add later: “Washing Machine” by re1monsen (Sketchfab), licensed under CC BY 4.0. https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453 | https://creativecommons.org/licenses/by/4.0/ -->
     </section>
   </main>
 
@@ -1040,7 +1030,6 @@
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
     import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 
     const stage = document.getElementById('chopomatic-stage');
@@ -1050,7 +1039,6 @@
     let renderer;
     let scene;
     let camera;
-    let controls;
     let modelRoot;
     let animationFrame = 0;
     let started = false;
@@ -1107,16 +1095,6 @@
         scene.environment = envTexture;
         pmrem.dispose();
 
-        controls = new OrbitControls(camera, canvas);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.07;
-        controls.enablePan = false;
-        controls.enableZoom = false;
-        controls.rotateSpeed = 0.52;
-        controls.minPolarAngle = 0.72;
-        controls.maxPolarAngle = 2.18;
-        controls.target.set(0, 1.2, 0);
-
         const loader = new GLTFLoader();
         loader.load(
           'assets/washing-machine-choppers.glb',
@@ -1140,18 +1118,22 @@
                 const material = source.clone();
                 if (material.name === 'washmachine') {
                   // The GLB's base-color atlas has already been adapted to the brand burgundy.
-                  material.color.set('#fff8ed');
-                  material.metalness = 0.78;
-                  material.roughness = 0.29;
-                  material.envMapIntensity = 1.25;
+                  material.color.set('#fff0d8');
+                  material.metalness = 0.76;
+                  material.roughness = 0.35;
+                  material.envMapIntensity = 1.42;
+                  material.emissive.set('#bd8250');
+                  material.emissiveIntensity = 0.34;
                 } else if (material.name === 'glass') {
-                  material.color.set('#d9e5df');
-                  material.metalness = 0.18;
-                  material.roughness = 0.14;
-                  material.opacity = 0.84;
+                  material.color.set('#ead8bc');
+                  material.metalness = 0.16;
+                  material.roughness = 0.19;
+                  material.opacity = 0.87;
                   material.transparent = true;
                   material.depthWrite = false;
-                  material.envMapIntensity = 1.1;
+                  material.envMapIntensity = 1.25;
+                  material.emissive.set('#a96e37');
+                  material.emissiveIntensity = 0.22;
                 }
                 material.needsUpdate = true;
                 materialCache.set(source.uuid, material);
@@ -1186,10 +1168,9 @@
             modelRoot.position.y -= scaledBounds.min.y;
             modelRoot.updateMatrixWorld(true);
 
-            controls.target.set(0, targetHeight * 0.48, 0);
+            const fixedLookTarget = new THREE.Vector3(0, targetHeight * 0.48, 0);
             camera.position.set(-3.85, targetHeight * 0.84, 3.05);
-            camera.lookAt(controls.target);
-            controls.update();
+            camera.lookAt(fixedLookTarget);
 
             if (loading) loading.classList.add('is-hidden');
             resizeRenderer();
@@ -1215,13 +1196,11 @@
         window.addEventListener('pagehide', () => {
           cancelAnimationFrame(animationFrame);
           resizeObserver.disconnect();
-          controls?.dispose();
           renderer?.dispose();
         }, { once: true });
 
         const render = () => {
           animationFrame = requestAnimationFrame(render);
-          if (controls) controls.update();
           if (renderer && scene && camera) renderer.render(scene, camera);
         };
         render();
