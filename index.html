@@ -1065,26 +1065,26 @@
         renderer.setClearColor(0x000000, 0);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.28;
+        renderer.toneMappingExposure = 1.43;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
-        const hemisphere = new THREE.HemisphereLight(0xfff2df, 0x263d40, 2.15);
+        const hemisphere = new THREE.HemisphereLight(0xfff2df, 0x3b2924, 2.45);
         scene.add(hemisphere);
 
-        const keyLight = new THREE.DirectionalLight(0xffe2c2, 3.1);
+        const keyLight = new THREE.DirectionalLight(0xffe7cf, 3.55);
         keyLight.position.set(-3.8, 5.5, 4.4);
         keyLight.castShadow = true;
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xa7c9c4, 1.75);
+        const fillLight = new THREE.DirectionalLight(0xc8d9d1, 2.25);
         fillLight.position.set(4.2, 2.0, 3.4);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffb77c, 2.4);
+        const rimLight = new THREE.DirectionalLight(0xffca93, 2.75);
         rimLight.position.set(0.7, 4.3, -4.5);
         scene.add(rimLight);
 
@@ -1116,10 +1116,10 @@
               // burgundy-black panel so the source manufacturer's lettering cannot show through.
               if (object.name === 'Object_31') {
                 object.material = new THREE.MeshStandardMaterial({
-                  color: '#241714',
-                  metalness: 0.28,
-                  roughness: 0.27,
-                  envMapIntensity: 1.35,
+                  color: '#57312b',
+                  metalness: 0.34,
+                  roughness: 0.31,
+                  envMapIntensity: 1.45,
                   side: THREE.DoubleSide
                 });
                 object.material.needsUpdate = true;
@@ -1132,17 +1132,19 @@
                 const material = source.clone();
                 if (material.name === 'washmachine') {
                   // The GLB's base-color atlas has already been adapted to the brand burgundy.
-                  material.color.set('#fff0d8');
-                  material.metalness = 0.76;
-                  material.roughness = 0.35;
-                  material.envMapIntensity = 1.42;
-                  material.emissive.set('#bd8250');
-                  material.emissiveIntensity = 0.34;
+                  material.color.set('#fff8ed');
+                  material.metalness = 0.64;
+                  material.roughness = 0.39;
+                  material.envMapIntensity = 1.55;
+                  // Hide the source manufacturer's illuminated display graphics.
+                  material.emissiveMap = null;
+                  material.emissive.set('#000000');
+                  material.emissiveIntensity = 0;
                 } else if (material.name === 'glass') {
-                  material.color.set('#ead8bc');
-                  material.metalness = 0.16;
-                  material.roughness = 0.19;
-                  material.opacity = 0.87;
+                  material.color.set('#f2dfc6');
+                  material.metalness = 0.13;
+                  material.roughness = 0.24;
+                  material.opacity = 0.82;
                   material.transparent = true;
                   material.depthWrite = false;
                   material.envMapIntensity = 1.25;
@@ -1173,7 +1175,7 @@
             modelRoot.updateMatrixWorld(true);
             const initialBounds = new THREE.Box3().setFromObject(modelRoot);
             const initialSize = initialBounds.getSize(new THREE.Vector3());
-            const targetHeight = 2.62;
+            const targetHeight = window.matchMedia('(max-width: 760px)').matches ? 2.28 : 2.48;
             const scale = targetHeight / Math.max(initialSize.y, 0.001);
             modelRoot.scale.setScalar(scale);
             modelRoot.updateMatrixWorld(true);
@@ -1186,13 +1188,13 @@
 
             // Add three restrained warm-white pinstripes to the visible side panel.
             const stripeMaterial = new THREE.MeshStandardMaterial({
-              color: '#f5ead8',
-              metalness: 0.22,
-              roughness: 0.32,
-              emissive: '#30271c',
-              emissiveIntensity: 0.04
+              color: '#fff4df',
+              metalness: 0.16,
+              roughness: 0.38,
+              emissive: '#59463a',
+              emissiveIntensity: 0.035
             });
-            [-0.30, -0.40, -0.50].forEach((y) => {
+            [0.08, -0.02, -0.12, -0.30, -0.40, -0.50, -0.66, -0.76].forEach((y) => {
               const stripe = new THREE.Mesh(
                 new THREE.BoxGeometry(0.40, 0.022, 0.008),
                 stripeMaterial
