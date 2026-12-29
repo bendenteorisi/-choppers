@@ -1096,6 +1096,9 @@
     let camera;
     let modelRoot;
     let doorPivot;
+    let machineMixer;
+    let internalSpinAction;
+    let lastMixerUpdate = performance.now();
     let buttonAnchor;
     let buttonParts = [];
     let buttonRestPositions = new Map();
@@ -1122,6 +1125,12 @@
       machineState = 'processing';
       cycleStart = performance.now();
       cycleDoorStartAngle = doorPivot.rotation.y;
+      // Start the original animated inner-drum rotation only while the CHOP cycle runs.
+      if (internalSpinAction) {
+        internalSpinAction.reset();
+        internalSpinAction.setLoop(THREE.LoopRepeat, Infinity);
+        internalSpinAction.play();
+      }
       buttonHitbox.disabled = true;
       buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC is processing');
     }
@@ -1256,7 +1265,16 @@
             sourceGround.forEach((object) => object.parent?.remove(object));
             scene.add(modelRoot);
 
-            // The GLB has no baked animation, but its front cover and dial are separate meshes.
+            // Play only the original Sketchfab inner-drum rotation when CHOP is pressed.
+            machineMixer = new THREE.AnimationMixer(modelRoot);
+            const innerSpinClip = (gltf.animations || []).find((clip) => clip.name === 'Chopomatic_Internal_Spin');
+            if (innerSpinClip) {
+              internalSpinAction = machineMixer.clipAction(innerSpinClip);
+              internalSpinAction.setLoop(THREE.LoopRepeat, Infinity);
+              internalSpinAction.enabled = true;
+            }
+
+            // The GLB's front cover and dial are separate meshes; the cover uses our custom hinge animation.
             // Group them on a vertical hinge so the cover can open and close as one clean assembly.
             modelRoot.updateMatrixWorld(true);
             doorPivot = new THREE.Group();
@@ -1418,6 +1436,8 @@
               );
             } else if (shakeElapsed >= SHAKE_SECONDS) {
               machineState = 'done';
+              // Freeze the drum at the final position when the machine finishes.
+              if (internalSpinAction) internalSpinAction.paused = true;
               doorPivot.rotation.y = 0;
               modelRoot.position.copy(baseModelPosition);
               modelRoot.rotation.copy(baseModelRotation);
@@ -1443,8 +1463,14 @@
 
         const render = () => {
           animationFrame = requestAnimationFrame(render);
+          const now = performance.now();
+          if (machineMixer) {
+            const delta = Math.min(0.05, Math.max(0, (now - lastMixerUpdate) / 1000));
+            machineMixer.update(delta);
+          }
+          lastMixerUpdate = now;
           if (renderer && scene && camera) {
-            updateMachineAnimation(performance.now());
+            updateMachineAnimation(now);
             renderer.render(scene, camera);
           }
         };
