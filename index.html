@@ -1169,7 +1169,7 @@
             modelRoot.updateMatrixWorld(true);
 
             const fixedLookTarget = new THREE.Vector3(0, targetHeight * 0.48, 0);
-            camera.position.set(-3.85, targetHeight * 0.84, 3.05);
+            camera.position.set(-3.85, targetHeight * 0.84, -3.05);
             camera.lookAt(fixedLookTarget);
 
             if (loading) loading.classList.add('is-hidden');
