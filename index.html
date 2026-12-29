@@ -1407,7 +1407,7 @@
               // Locate the original small P1/F1 maker mark from the GLB node itself.
               // Its node has its own transform, so use its world position converted back into modelRoot space.
               const originalMakerMark = modelRoot.getObjectByName('Object_21');
-              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.205), badgeMaterial);
+              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.265, 0.265), badgeMaterial);
               badge.name = 'NYChoppers_Printed_Brand_Badge';
               const badgeNormal = new THREE.Vector3(-1, 0, 0).normalize();
               badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), badgeNormal);
@@ -1421,17 +1421,11 @@
                 const markWorldPosition = markGeometryCenter.applyMatrix4(originalMakerMark.matrixWorld);
                 const markLocalPosition = modelRoot.worldToLocal(markWorldPosition.clone());
 
-                // Place the logo immediately to the visual LEFT of the small F1 badge on the same front panel.
-                // Read the camera's true screen-right axis after the camera has been aimed at the machine.
-                const screenRightWorld = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
-                const rootOriginWorld = modelRoot.localToWorld(new THREE.Vector3());
-                const screenRightLocal = modelRoot.worldToLocal(rootOriginWorld.clone().add(screenRightWorld))
-                  .sub(modelRoot.worldToLocal(rootOriginWorld.clone())).normalize();
-                screenRightLocal.addScaledVector(badgeNormal, -screenRightLocal.dot(badgeNormal)).normalize();
-
+                // Seat the badge directly over the original maker-mark location.
+                // The previous screen-space offset pushed it away from the panel and caused clipping.
+                // A small normal offset keeps the print just above the surface and prevents z-fighting.
                 badge.position.copy(markLocalPosition)
-                  .addScaledVector(screenRightLocal, -0.155)
-                  .addScaledVector(badgeNormal, 0.010);
+                  .addScaledVector(badgeNormal, 0.026);
               } else {
                 // Conservative fallback on the lower-front panel if the source mark node is renamed.
                 badge.position.set(-0.51, -1.05, 0.31).addScaledVector(badgeNormal, 0.008);
