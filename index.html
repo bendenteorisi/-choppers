@@ -8,7 +8,7 @@
   <title>NY.Choppers — American Style Chopped Sandwiches</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Lobster&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Bowlby+One+SC&family=Lobster&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
   :root {
     --cream: #f2e6d2;
@@ -762,7 +762,7 @@
     z-index: 2;
     width: min(68%, 760px);
     margin: 0;
-    text-align: center;
+    text-align: left;
   }
   .chopomatic-kicker {
     margin: 0 0 5px;
@@ -776,13 +776,14 @@
   .chopomatic-title {
     margin: 0;
     color: var(--red);
-    font-family: 'Bodoni Moda', Georgia, serif;
+    font-family: 'Bowlby One SC', 'Oswald', sans-serif;
     font-size: clamp(34px, 4.2vw, 66px);
-    font-style: italic;
-    font-weight: 900;
+    font-style: normal;
+    font-weight: 400;
     line-height: 1;
-    letter-spacing: -.045em;
-    text-shadow: .5px 0 currentColor;
+    letter-spacing: -.025em;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 rgba(255, 245, 225, .72), 2px 2px 0 rgba(125, 1, 8, .12);
   }
   .chopomatic-title span { white-space: nowrap; }
   .chopomatic-heading::after {
@@ -790,7 +791,7 @@
     display: block;
     width: clamp(105px, 16vw, 230px);
     height: 4px;
-    margin: 15px auto 0;
+    margin: 15px 0 0;
     border-radius: 99px;
     background: var(--red);
     opacity: .9;
@@ -860,7 +861,7 @@
     .chopomatic-heading {
       width: 82%;
       margin: 0;
-      text-align: center;
+      text-align: left;
     }
     .chopomatic-kicker {
       font-size: 10px;
@@ -988,6 +989,26 @@
     langButtons.forEach((button) => {
       button.addEventListener('click', () => setLanguage(button.dataset.lang));
     });
+
+    // Align THE CHOP-O-MATIC title with the left edge of the hero's CHOPPED headline.
+    const heroHeadline = document.querySelector('.hero-title');
+    const machineHeading = document.querySelector('.chopomatic-heading');
+    const machineSection = document.querySelector('.chopomatic-section');
+    function alignMachineHeading() {
+      if (!heroHeadline || !machineHeading || !machineSection) return;
+      const sectionRect = machineSection.getBoundingClientRect();
+      const heroRect = heroHeadline.getBoundingClientRect();
+      const sectionStyle = getComputedStyle(machineSection);
+      const contentLeft = sectionRect.left + parseFloat(sectionStyle.paddingLeft || 0);
+      const contentRight = sectionRect.right - parseFloat(sectionStyle.paddingRight || 0);
+      const leftOffset = Math.max(0, heroRect.left - contentLeft);
+      machineHeading.style.marginLeft = `${leftOffset}px`;
+      machineHeading.style.width = `${Math.max(0, contentRight - heroRect.left)}px`;
+      machineHeading.style.textAlign = 'left';
+    }
+    alignMachineHeading();
+    window.addEventListener('resize', alignMachineHeading, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignMachineHeading);
 
     // Apply the default language during the initial page load as well as on later switches.
     setLanguage('en');
@@ -1214,7 +1235,7 @@
 
             // Nudge the fixed model slightly left within the canvas (camera-space horizontal).
             const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.07);
+            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.12);
             modelRoot.updateMatrixWorld(true);
 
             if (loading) loading.classList.add('is-hidden');
