@@ -840,6 +840,29 @@
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
   }
+  .chopomatic-hitbox {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    top: 0;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chopomatic-hitbox:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+  .chopomatic-hitbox:disabled {
+    cursor: default;
+  }
   .chopomatic-loading {
     position: absolute;
     left: 50%;
@@ -970,6 +993,7 @@
       </div>
       <div class="chopomatic-stage" id="chopomatic-stage">
         <canvas id="chopomatic-canvas" aria-label="CHOP-O-MATIC machine, shown from a fixed angle."></canvas>
+        <button class="chopomatic-hitbox" id="chopomatic-hitbox" type="button" aria-label="Press the CHOP-O-MATIC button" hidden></button>
         <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
       </div>
       <!-- Footer attribution to add later: “Washing Machine” by re1monsen (Sketchfab), licensed under CC BY 4.0. https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453 | https://creativecommons.org/licenses/by/4.0/ -->
@@ -1065,13 +1089,44 @@
     const stage = document.getElementById('chopomatic-stage');
     const canvas = document.getElementById('chopomatic-canvas');
     const loading = document.getElementById('chopomatic-loading');
+    const buttonHitbox = document.getElementById('chopomatic-hitbox');
 
     let renderer;
     let scene;
     let camera;
     let modelRoot;
+    let doorPivot;
+    let buttonAnchor;
+    let buttonParts = [];
+    let buttonRestPositions = new Map();
+    let baseModelPosition;
+    let baseModelRotation;
+    let idleAnimationStart = 0;
+    let machineState = 'idle';
+    let cycleStart = 0;
+    let cycleDoorStartAngle = 0;
     let animationFrame = 0;
     let started = false;
+
+    const DOOR_MAX_ANGLE = 0.52;
+    const DOOR_LOOP_SECONDS = 5.4;
+    const CLOSE_SECONDS = 0.62;
+    const SHAKE_SECONDS = 2.45;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function pressChopButton() {
+      if (machineState !== 'idle' || !doorPivot || !modelRoot) return;
+      machineState = 'processing';
+      cycleStart = performance.now();
+      cycleDoorStartAngle = doorPivot.rotation.y;
+      buttonHitbox.disabled = true;
+      buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC is processing');
+    }
+
+    if (buttonHitbox) buttonHitbox.addEventListener('click', pressChopButton);
 
     function showLoadError() {
       if (loading) {
@@ -1201,6 +1256,30 @@
             sourceGround.forEach((object) => object.parent?.remove(object));
             scene.add(modelRoot);
 
+            // The GLB has no baked animation, but its front cover and dial are separate meshes.
+            // Group them on a vertical hinge so the cover can open and close as one clean assembly.
+            modelRoot.updateMatrixWorld(true);
+            doorPivot = new THREE.Group();
+            doorPivot.name = 'NYChoppers_CHOP_O_MATIC_DoorPivot';
+            // Hinge on the right-hand edge of the front cover (GLB local coordinates).
+            doorPivot.position.set(-0.68, 0.0, 0.49);
+            modelRoot.add(doorPivot);
+            modelRoot.updateMatrixWorld(true);
+
+            const doorPartNames = ['Object_23', 'Object_25', 'Object_27', 'Object_29', 'Object_31', 'Object_47'];
+            const doorParts = doorPartNames
+              .map((name) => modelRoot.getObjectByName(name))
+              .filter(Boolean);
+            doorParts.forEach((part) => doorPivot.attach(part));
+
+            buttonParts = ['Object_25', 'Object_27', 'Object_29', 'Object_47']
+              .map((name) => modelRoot.getObjectByName(name))
+              .filter(Boolean);
+            buttonRestPositions = new Map(buttonParts.map((part) => [part, part.position.clone()]));
+            buttonAnchor = modelRoot.getObjectByName('Object_25') || buttonParts[0] || null;
+            doorPivot.rotation.y = 0;
+            modelRoot.updateMatrixWorld(true);
+
             // Normalize the source model's scale and place its base on the visual floor.
             modelRoot.updateMatrixWorld(true);
             const initialBounds = new THREE.Box3().setFromObject(modelRoot);
@@ -1247,6 +1326,11 @@
             modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
 
+            baseModelPosition = modelRoot.position.clone();
+            baseModelRotation = modelRoot.rotation.clone();
+            idleAnimationStart = performance.now();
+            if (buttonHitbox && buttonAnchor) buttonHitbox.hidden = false;
+
             if (loading) loading.classList.add('is-hidden');
             resizeRenderer();
           },
@@ -1274,9 +1358,95 @@
           renderer?.dispose();
         }, { once: true });
 
+        const projectedButtonPosition = new THREE.Vector3();
+        function updateButtonHitbox() {
+          if (!buttonHitbox || buttonHitbox.hidden || !buttonAnchor || !camera || !canvas) return;
+          buttonAnchor.updateWorldMatrix(true, false);
+          buttonAnchor.getWorldPosition(projectedButtonPosition);
+          projectedButtonPosition.project(camera);
+          const visible = projectedButtonPosition.z > -1 && projectedButtonPosition.z < 1;
+          if (!visible) {
+            buttonHitbox.style.visibility = 'hidden';
+            return;
+          }
+          buttonHitbox.style.visibility = 'visible';
+          buttonHitbox.style.left = `${(projectedButtonPosition.x * 0.5 + 0.5) * canvas.clientWidth}px`;
+          buttonHitbox.style.top = `${(-projectedButtonPosition.y * 0.5 + 0.5) * canvas.clientHeight}px`;
+        }
+
+        function updateMachineAnimation(now) {
+          if (!modelRoot || !doorPivot || !baseModelPosition || !baseModelRotation) return;
+
+          if (machineState === 'idle') {
+            // Slow, continuous open-close loop while the visitor is looking at the machine.
+            const phase = ((now - idleAnimationStart) / 1000 % DOOR_LOOP_SECONDS) / DOOR_LOOP_SECONDS;
+            const openAmount = (1 - Math.cos(phase * Math.PI * 2)) * 0.5;
+            doorPivot.rotation.y = DOOR_MAX_ANGLE * openAmount;
+            modelRoot.position.copy(baseModelPosition);
+            modelRoot.rotation.copy(baseModelRotation);
+          } else if (machineState === 'processing') {
+            const elapsed = Math.max(0, (now - cycleStart) / 1000);
+            const closeProgress = Math.min(1, elapsed / CLOSE_SECONDS);
+            doorPivot.rotation.y = cycleDoorStartAngle * (1 - easeInOutCubic(closeProgress));
+
+            // Depress the existing round front control, then let it spring back.
+            let buttonPress = 0;
+            if (elapsed < 0.11) buttonPress = easeInOutCubic(elapsed / 0.11);
+            else if (elapsed < 0.27) buttonPress = 1 - easeInOutCubic((elapsed - 0.11) / 0.16);
+            buttonParts.forEach((part) => {
+              const rest = buttonRestPositions.get(part);
+              if (rest) part.position.set(rest.x + 0.018 * buttonPress, rest.y, rest.z);
+            });
+
+            // After the cover closes, the whole machine rattles briefly and settles to a stop.
+            const shakeElapsed = elapsed - CLOSE_SECONDS;
+            if (shakeElapsed >= 0 && shakeElapsed < SHAKE_SECONDS) {
+              const attack = Math.min(1, shakeElapsed / 0.16);
+              const release = Math.min(1, (SHAKE_SECONDS - shakeElapsed) / 0.48);
+              const envelope = attack * release;
+              const frequency = 43;
+              const strength = 0.0105 * envelope;
+              modelRoot.position.set(
+                baseModelPosition.x + Math.sin(shakeElapsed * frequency) * strength,
+                baseModelPosition.y + Math.sin(shakeElapsed * frequency * 0.5) * strength * 0.12,
+                baseModelPosition.z + Math.cos(shakeElapsed * frequency * 1.17) * strength * 0.72
+              );
+              modelRoot.rotation.set(
+                baseModelRotation.x + Math.sin(shakeElapsed * frequency * 0.72) * 0.0045 * envelope,
+                baseModelRotation.y + Math.cos(shakeElapsed * frequency * 0.64) * 0.003 * envelope,
+                baseModelRotation.z + Math.sin(shakeElapsed * frequency) * 0.012 * envelope
+              );
+            } else if (shakeElapsed >= SHAKE_SECONDS) {
+              machineState = 'done';
+              doorPivot.rotation.y = 0;
+              modelRoot.position.copy(baseModelPosition);
+              modelRoot.rotation.copy(baseModelRotation);
+              buttonParts.forEach((part) => {
+                const rest = buttonRestPositions.get(part);
+                if (rest) part.position.copy(rest);
+              });
+              if (buttonHitbox) buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC cycle complete');
+            } else {
+              modelRoot.position.copy(baseModelPosition);
+              modelRoot.rotation.copy(baseModelRotation);
+            }
+          } else {
+            // Completed: keep the cover closed and the machine perfectly still.
+            doorPivot.rotation.y = 0;
+            modelRoot.position.copy(baseModelPosition);
+            modelRoot.rotation.copy(baseModelRotation);
+          }
+
+          modelRoot.updateMatrixWorld(true);
+          updateButtonHitbox();
+        }
+
         const render = () => {
           animationFrame = requestAnimationFrame(render);
-          if (renderer && scene && camera) renderer.render(scene, camera);
+          if (renderer && scene && camera) {
+            updateMachineAnimation(performance.now());
+            renderer.render(scene, camera);
+          }
         };
         render();
       } catch (error) {
