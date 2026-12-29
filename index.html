@@ -1404,25 +1404,43 @@
                 polygonOffsetUnits: -2,
                 side: THREE.DoubleSide
               });
-              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.105), badgeMaterial);
+              // Locate the original small P1/F1 maker mark from the GLB node itself.
+              // Its node has its own transform, so use its world position converted back into modelRoot space.
+              const originalMakerMark = modelRoot.getObjectByName('Object_21');
+              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.205), badgeMaterial);
               badge.name = 'NYChoppers_Printed_Brand_Badge';
               const badgeNormal = new THREE.Vector3(-1, 0, 0).normalize();
               badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), badgeNormal);
-              // Place the small maker's badge on the lower-right front service-panel mark (Object_21 area), not beneath the door.
-              badge.position.set(-0.612, -1.274, 0.345).addScaledVector(badgeNormal, 0.0045);
+
+              if (originalMakerMark) {
+                modelRoot.updateMatrixWorld(true);
+                // Object_21's node origin is NOT its visible center: the F1 mark is offset inside its geometry.
+                // Use the geometry bounding-box center transformed by the complete node matrix.
+                originalMakerMark.geometry.computeBoundingBox();
+                const markGeometryCenter = originalMakerMark.geometry.boundingBox.getCenter(new THREE.Vector3());
+                const markWorldPosition = markGeometryCenter.applyMatrix4(originalMakerMark.matrixWorld);
+                const markLocalPosition = modelRoot.worldToLocal(markWorldPosition.clone());
+
+                // Place the logo immediately to the visual LEFT of the small F1 badge on the same front panel.
+                // Read the camera's true screen-right axis after the camera has been aimed at the machine.
+                const screenRightWorld = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+                const rootOriginWorld = modelRoot.localToWorld(new THREE.Vector3());
+                const screenRightLocal = modelRoot.worldToLocal(rootOriginWorld.clone().add(screenRightWorld))
+                  .sub(modelRoot.worldToLocal(rootOriginWorld.clone())).normalize();
+                screenRightLocal.addScaledVector(badgeNormal, -screenRightLocal.dot(badgeNormal)).normalize();
+
+                badge.position.copy(markLocalPosition)
+                  .addScaledVector(screenRightLocal, -0.155)
+                  .addScaledVector(badgeNormal, 0.010);
+              } else {
+                // Conservative fallback on the lower-front panel if the source mark node is renamed.
+                badge.position.set(-0.51, -1.05, 0.31).addScaledVector(badgeNormal, 0.008);
+              }
               badge.renderOrder = 5;
               badge.frustumCulled = false;
               modelRoot.add(badge);
               modelRoot.updateMatrixWorld(true);
             };
-
-            if (heroLogoImage) {
-              if (heroLogoImage.complete && heroLogoImage.naturalWidth) {
-                addPrintedChoppersBadge();
-              } else {
-                heroLogoImage.addEventListener('load', addPrintedChoppersBadge, { once: true });
-              }
-            }
 
             const fixedLookTarget = new THREE.Vector3(0, targetHeight * 0.48, 0);
             camera.position.set(-3.85, targetHeight * 0.84, -3.05);
@@ -1432,6 +1450,16 @@
             const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
             modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
+
+            // Add the worn maker's badge only after camera/model transforms are final,
+            // so its placement uses the real mesh center and true screen-space direction.
+            if (heroLogoImage) {
+              if (heroLogoImage.complete && heroLogoImage.naturalWidth) {
+                addPrintedChoppersBadge();
+              } else {
+                heroLogoImage.addEventListener('load', addPrintedChoppersBadge, { once: true });
+              }
+            }
 
             baseModelPosition = modelRoot.position.clone();
             baseModelRotation = modelRoot.rotation.clone();
