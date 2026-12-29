@@ -854,6 +854,15 @@
     white-space: nowrap;
   }
   .chopomatic-loading.is-hidden { display: none; }
+  /* Desktop-only alignment: match the machine's visible left edge to the S in Sandwiches. */
+  @media (min-width: 761px) {
+    .chopomatic-stage {
+      transform: translateX(calc(-1 * clamp(18px, 1.6vw, 26px)));
+    }
+    .chopomatic-stage::before {
+      left: 37.5%;
+    }
+  }
   @media (max-width: 760px) {
     .chopomatic-section {
       padding: 30px 10px 44px;
