@@ -1404,12 +1404,12 @@
                 polygonOffsetUnits: -2,
                 side: THREE.DoubleSide
               });
-              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.205), badgeMaterial);
+              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.105), badgeMaterial);
               badge.name = 'NYChoppers_Printed_Brand_Badge';
-              const badgeNormal = new THREE.Vector3(-0.93, -0.365, 0).normalize();
+              const badgeNormal = new THREE.Vector3(-1, 0, 0).normalize();
               badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), badgeNormal);
-              // The lower front panel curves slightly; this point follows its local slope.
-              badge.position.set(-0.601, -0.695, 0).addScaledVector(badgeNormal, 0.0045);
+              // Place the small maker's badge on the lower-right front service-panel mark (Object_21 area), not beneath the door.
+              badge.position.set(-0.612, -1.274, 0.345).addScaledVector(badgeNormal, 0.0045);
               badge.renderOrder = 5;
               badge.frustumCulled = false;
               modelRoot.add(badge);
