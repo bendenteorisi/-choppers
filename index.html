@@ -744,6 +744,153 @@
     .menu-cta { width: min(72vw, 280px); min-height: 44px; }
   }
 
+
+
+  /* CHOP-O-MATIC display: new section only; approved hero styles remain unchanged. */
+  .chopomatic-section {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: clamp(34px, 4.2vw, 66px) clamp(14px, 4vw, 64px) clamp(46px, 5vw, 78px);
+    overflow: hidden;
+    background: transparent;
+  }
+  .chopomatic-heading {
+    position: relative;
+    z-index: 2;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .chopomatic-kicker {
+    margin: 0 0 5px;
+    color: var(--teal);
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(11px, 1.15vw, 17px);
+    font-weight: 700;
+    letter-spacing: .28em;
+    text-indent: .28em;
+  }
+  .chopomatic-title {
+    margin: 0;
+    color: var(--red);
+    font-family: 'Bodoni Moda', Georgia, serif;
+    font-size: clamp(34px, 4.2vw, 66px);
+    font-style: italic;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.045em;
+    text-shadow: .5px 0 currentColor;
+  }
+  .chopomatic-title span { white-space: nowrap; }
+  .chopomatic-heading::after {
+    content: '';
+    display: block;
+    width: clamp(105px, 16vw, 230px);
+    height: 4px;
+    margin: 15px auto 0;
+    border-radius: 99px;
+    background: var(--red);
+    opacity: .9;
+  }
+  .chopomatic-stage {
+    position: relative;
+    width: min(100%, 1120px);
+    height: clamp(420px, 47vw, 650px);
+    margin: 0 auto;
+    isolation: isolate;
+    touch-action: pan-y;
+  }
+  .chopomatic-stage::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 47%;
+    width: min(78%, 760px);
+    aspect-ratio: 1.55;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255,250,239,.92) 0%, rgba(228,207,176,.42) 49%, rgba(125,1,8,.055) 72%, transparent 100%);
+    filter: blur(8px);
+  }
+  .chopomatic-stage::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: 7%;
+    width: min(56%, 520px);
+    height: 34px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: rgba(45, 23, 18, .16);
+    filter: blur(18px);
+  }
+  #chopomatic-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #chopomatic-canvas:active { cursor: grabbing; }
+  .chopomatic-loading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--teal);
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .chopomatic-loading.is-hidden { display: none; }
+  .chopomatic-credit {
+    margin: -3px auto 0;
+    color: rgba(35, 52, 48, .62);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .chopomatic-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .chopomatic-credit a:hover { color: var(--red); }
+  @media (max-width: 760px) {
+    .chopomatic-section {
+      padding: 30px 10px 44px;
+    }
+    .chopomatic-kicker {
+      font-size: 10px;
+      margin-bottom: 5px;
+    }
+    .chopomatic-title {
+      font-size: clamp(30px, 8.4vw, 43px);
+      letter-spacing: -.05em;
+    }
+    .chopomatic-heading::after { margin-top: 11px; height: 3px; }
+    .chopomatic-stage {
+      width: 100%;
+      height: clamp(390px, 112vw, 520px);
+      margin-top: 2px;
+    }
+    .chopomatic-stage::before { width: 96%; top: 47%; }
+    .chopomatic-stage::after { width: 68%; bottom: 8%; height: 26px; }
+    .chopomatic-credit { max-width: 92%; font-size: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #chopomatic-canvas { cursor: default; }
+  }
+
 </style>
 </head>
 <body>
@@ -813,6 +960,20 @@
       <img class="hero-visual" src="assets/sandwich.png?v=6" alt="Choppers imzalı ambalajında, ikiye kesilmiş Amerikan usulü sandviç" />
     </section>
     <div class="checker-transition" aria-hidden="true"></div>
+
+    <section class="chopomatic-section" id="chop-o-matic" aria-labelledby="chopomatic-title">
+      <div class="chopomatic-heading">
+        <p class="chopomatic-kicker">NY.CHOPPERS ORIGINAL</p>
+        <h2 class="chopomatic-title" id="chopomatic-title">THE <span>CHOP-O-MATIC</span></h2>
+      </div>
+      <div class="chopomatic-stage" id="chopomatic-stage">
+        <canvas id="chopomatic-canvas" aria-label="Three-dimensional CHOP-O-MATIC machine. Drag to inspect it."></canvas>
+        <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
+      </div>
+      <p class="chopomatic-credit">
+        Original 3D model: <a href="https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453" target="_blank" rel="noopener noreferrer">Washing Machine by re1monsen</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </p>
+    </section>
   </main>
 
   <script>
@@ -868,5 +1029,220 @@
       }
     });
   </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+
+    const stage = document.getElementById('chopomatic-stage');
+    const canvas = document.getElementById('chopomatic-canvas');
+    const loading = document.getElementById('chopomatic-loading');
+
+    let renderer;
+    let scene;
+    let camera;
+    let controls;
+    let modelRoot;
+    let animationFrame = 0;
+    let started = false;
+
+    function showLoadError() {
+      if (loading) {
+        loading.textContent = 'THE MACHINE IS TAKING A BREAK. PLEASE REFRESH.';
+        loading.classList.remove('is-hidden');
+      }
+    }
+
+    function startChopomatic() {
+      if (started || !stage || !canvas) return;
+      started = true;
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.28;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+
+        const hemisphere = new THREE.HemisphereLight(0xfff2df, 0x263d40, 2.15);
+        scene.add(hemisphere);
+
+        const keyLight = new THREE.DirectionalLight(0xffe2c2, 3.1);
+        keyLight.position.set(-3.8, 5.5, 4.4);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xa7c9c4, 1.75);
+        fillLight.position.set(4.2, 2.0, 3.4);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xffb77c, 2.4);
+        rimLight.position.set(0.7, 4.3, -4.5);
+        scene.add(rimLight);
+
+        // A soft studio environment gives the metallic parts believable reflections.
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const room = new RoomEnvironment();
+        const envTexture = pmrem.fromScene(room, 0.04).texture;
+        scene.environment = envTexture;
+        pmrem.dispose();
+
+        controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.enablePan = false;
+        controls.enableZoom = false;
+        controls.rotateSpeed = 0.52;
+        controls.minPolarAngle = 0.72;
+        controls.maxPolarAngle = 2.18;
+        controls.target.set(0, 1.2, 0);
+
+        const loader = new GLTFLoader();
+        loader.load(
+          'assets/washing-machine-choppers.glb',
+          (gltf) => {
+            modelRoot = gltf.scene;
+
+            const materialCache = new Map();
+            modelRoot.traverse((object) => {
+              if (object.name && object.name.toLowerCase().includes('ground')) {
+                object.visible = false;
+                object.userData.removeGround = true;
+                return;
+              }
+              if (!object.isMesh) return;
+              object.castShadow = true;
+              object.receiveShadow = true;
+
+              const styleMaterial = (source) => {
+                if (!source) return source;
+                if (materialCache.has(source.uuid)) return materialCache.get(source.uuid);
+                const material = source.clone();
+                if (material.name === 'washmachine') {
+                  // The GLB's base-color atlas has already been adapted to the brand burgundy.
+                  material.color.set('#fff8ed');
+                  material.metalness = 0.78;
+                  material.roughness = 0.29;
+                  material.envMapIntensity = 1.25;
+                } else if (material.name === 'glass') {
+                  material.color.set('#d9e5df');
+                  material.metalness = 0.18;
+                  material.roughness = 0.14;
+                  material.opacity = 0.84;
+                  material.transparent = true;
+                  material.depthWrite = false;
+                  material.envMapIntensity = 1.1;
+                }
+                material.needsUpdate = true;
+                materialCache.set(source.uuid, material);
+                return material;
+              };
+
+              if (Array.isArray(object.material)) {
+                object.material = object.material.map(styleMaterial);
+              } else {
+                object.material = styleMaterial(object.material);
+              }
+            });
+
+            // Remove the source presentation floor; the web section supplies its own cream stage.
+            const sourceGround = [];
+            modelRoot.traverse((object) => { if (object.userData.removeGround) sourceGround.push(object); });
+            sourceGround.forEach((object) => object.parent?.remove(object));
+            scene.add(modelRoot);
+
+            // Normalize the source model's scale and place its base on the visual floor.
+            modelRoot.updateMatrixWorld(true);
+            const initialBounds = new THREE.Box3().setFromObject(modelRoot);
+            const initialSize = initialBounds.getSize(new THREE.Vector3());
+            const targetHeight = 2.62;
+            const scale = targetHeight / Math.max(initialSize.y, 0.001);
+            modelRoot.scale.setScalar(scale);
+            modelRoot.updateMatrixWorld(true);
+            const scaledBounds = new THREE.Box3().setFromObject(modelRoot);
+            const scaledCenter = scaledBounds.getCenter(new THREE.Vector3());
+            modelRoot.position.x -= scaledCenter.x;
+            modelRoot.position.z -= scaledCenter.z;
+            modelRoot.position.y -= scaledBounds.min.y;
+            modelRoot.updateMatrixWorld(true);
+
+            controls.target.set(0, targetHeight * 0.48, 0);
+            camera.position.set(-3.85, targetHeight * 0.84, 3.05);
+            camera.lookAt(controls.target);
+            controls.update();
+
+            if (loading) loading.classList.add('is-hidden');
+            resizeRenderer();
+          },
+          undefined,
+          (error) => {
+            console.error('CHOP-O-MATIC model failed to load:', error);
+            showLoadError();
+          }
+        );
+
+        function resizeRenderer() {
+          if (!renderer || !camera) return;
+          const width = Math.max(1, stage.clientWidth);
+          const height = Math.max(1, stage.clientHeight);
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        }
+
+        const resizeObserver = new ResizeObserver(resizeRenderer);
+        resizeObserver.observe(stage);
+        window.addEventListener('pagehide', () => {
+          cancelAnimationFrame(animationFrame);
+          resizeObserver.disconnect();
+          controls?.dispose();
+          renderer?.dispose();
+        }, { once: true });
+
+        const render = () => {
+          animationFrame = requestAnimationFrame(render);
+          if (controls) controls.update();
+          if (renderer && scene && camera) renderer.render(scene, camera);
+        };
+        render();
+      } catch (error) {
+        console.error('CHOP-O-MATIC viewer could not start:', error);
+        showLoadError();
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          startChopomatic();
+        }
+      }, { rootMargin: '180px 0px' });
+      observer.observe(stage);
+    } else {
+      startChopomatic();
+    }
+  </script>
+
 </body>
 </html>
