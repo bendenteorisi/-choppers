@@ -1085,6 +1085,7 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+    import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/DecalGeometry.js';
 
     const stage = document.getElementById('chopomatic-stage');
     const canvas = document.getElementById('chopomatic-canvas');
@@ -1335,18 +1336,24 @@
             });
             modelRoot.updateMatrixWorld(true);
 
-            // Add the existing NY.Choppers logo as a subtle, worn print on the lower front panel.
-            // The badge is parented to the 3D model, so it stays attached during the door and shake animations.
+            // Print the worn NY.Choppers badge directly onto the lower FRONT PANEL.
+            // DecalGeometry conforms the artwork to the actual curved body surface instead of
+            // using a floating plane. The logo is placed slightly screen-left of the tiny factory mark.
             const heroLogoImage = document.querySelector('.logo-wrap img');
             const addPrintedChoppersBadge = () => {
               if (!heroLogoImage || !heroLogoImage.naturalWidth || modelRoot.getObjectByName('NYChoppers_Printed_Brand_Badge')) return;
+
+              const frontPanel = modelRoot.getObjectByName('Object_15');
+              const originalMakerMark = modelRoot.getObjectByName('Object_21');
+              if (!frontPanel || !frontPanel.isMesh || !originalMakerMark || !originalMakerMark.isMesh) {
+                console.warn('CHOP-O-MATIC logo decal: lower front panel or maker-mark anchor was not found.');
+                return;
+              }
 
               const badgeCanvas = document.createElement('canvas');
               badgeCanvas.width = 512;
               badgeCanvas.height = 512;
               const badgeContext = badgeCanvas.getContext('2d');
-
-              // Aged warm-cream ink base with a restrained teal outline.
               badgeContext.save();
               badgeContext.beginPath();
               badgeContext.arc(256, 256, 235, 0, Math.PI * 2);
@@ -1360,8 +1367,6 @@
               badgeContext.lineWidth = 3;
               badgeContext.strokeStyle = 'rgba(105, 36, 27, 0.52)';
               badgeContext.stroke();
-
-              // Clip all artwork to the round badge and print the site's exact hero logo with faded ink.
               badgeContext.beginPath();
               badgeContext.arc(256, 256, 211, 0, Math.PI * 2);
               badgeContext.clip();
@@ -1370,8 +1375,6 @@
               badgeContext.drawImage(heroLogoImage, 31, 31, 450, 450);
               badgeContext.filter = 'none';
               badgeContext.globalAlpha = 1;
-
-              // Fine, deterministic scuffs and faded flecks create a lightly aged screen-print finish.
               for (let i = 0; i < 92; i += 1) {
                 const x = (i * 137 + 29) % 512;
                 const y = (i * 83 + 61) % 512;
@@ -1390,48 +1393,74 @@
               badgeTexture.colorSpace = THREE.SRGBColorSpace;
               badgeTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
               badgeTexture.needsUpdate = true;
-
               const badgeMaterial = new THREE.MeshStandardMaterial({
                 map: badgeTexture,
                 transparent: true,
                 alphaTest: 0.035,
-                roughness: 0.94,
-                metalness: 0.015,
-                envMapIntensity: 0.28,
+                roughness: 0.96,
+                metalness: 0.01,
+                envMapIntensity: 0.22,
                 depthWrite: false,
                 polygonOffset: true,
-                polygonOffsetFactor: -2,
-                polygonOffsetUnits: -2,
+                polygonOffsetFactor: -3,
+                polygonOffsetUnits: -3,
                 side: THREE.DoubleSide
               });
-              // Locate the original small P1/F1 maker mark from the GLB node itself.
-              // Its node has its own transform, so use its world position converted back into modelRoot space.
-              const originalMakerMark = modelRoot.getObjectByName('Object_21');
-              const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.265, 0.265), badgeMaterial);
-              badge.name = 'NYChoppers_Printed_Brand_Badge';
-              const badgeNormal = new THREE.Vector3(-1, 0, 0).normalize();
-              badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), badgeNormal);
 
-              if (originalMakerMark) {
-                modelRoot.updateMatrixWorld(true);
-                // Object_21's node origin is NOT its visible center: the F1 mark is offset inside its geometry.
-                // Use the geometry bounding-box center transformed by the complete node matrix.
-                originalMakerMark.geometry.computeBoundingBox();
-                const markGeometryCenter = originalMakerMark.geometry.boundingBox.getCenter(new THREE.Vector3());
-                const markWorldPosition = markGeometryCenter.applyMatrix4(originalMakerMark.matrixWorld);
-                const markLocalPosition = modelRoot.worldToLocal(markWorldPosition.clone());
+              modelRoot.updateMatrixWorld(true);
+              frontPanel.updateMatrixWorld(true);
+              originalMakerMark.geometry.computeBoundingBox();
+              const anchorLocal = originalMakerMark.geometry.boundingBox.getCenter(new THREE.Vector3());
+              const anchorWorld = anchorLocal.applyMatrix4(originalMakerMark.matrixWorld);
+              const cameraRightWorld = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
 
-                // Seat the badge directly over the original maker-mark location.
-                // The previous screen-space offset pushed it away from the panel and caused clipping.
-                // A small normal offset keeps the print just above the surface and prevents z-fighting.
-                badge.position.copy(markLocalPosition)
-                  .addScaledVector(badgeNormal, 0.026);
-              } else {
-                // Conservative fallback on the lower-front panel if the source mark node is renamed.
-                badge.position.set(-0.51, -1.05, 0.31).addScaledVector(badgeNormal, 0.008);
+              // Move the badge into the open panel area just LEFT of the tiny original mark.
+              // Raycast from the camera through that intended screen position onto the body mesh.
+              const candidateOffsets = [-0.17, -0.14, -0.20, -0.11, -0.08];
+              let surfaceHit = null;
+              const raycaster = new THREE.Raycaster();
+              for (const offset of candidateOffsets) {
+                const candidate = anchorWorld.clone().addScaledVector(cameraRightWorld, offset);
+                const direction = candidate.clone().sub(camera.position).normalize();
+                raycaster.set(camera.position, direction);
+                const hits = raycaster.intersectObject(frontPanel, false);
+                if (hits.length) {
+                  surfaceHit = hits[0];
+                  break;
+                }
               }
-              badge.renderOrder = 5;
+              if (!surfaceHit) {
+                console.warn('CHOP-O-MATIC logo decal: unable to hit the lower front panel; badge was not added to avoid a floating logo.');
+                badgeTexture.dispose();
+                badgeMaterial.dispose();
+                return;
+              }
+
+              const normalMatrix = new THREE.Matrix3().getNormalMatrix(frontPanel.matrixWorld);
+              const surfaceNormal = surfaceHit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+              const towardCamera = camera.position.clone().sub(surfaceHit.point).normalize();
+              if (surfaceNormal.dot(towardCamera) < 0) surfaceNormal.negate();
+
+              // Keep the print upright in the visitor's view while following the panel's true normal.
+              const tangentRight = cameraRightWorld.clone()
+                .addScaledVector(surfaceNormal, -cameraRightWorld.dot(surfaceNormal)).normalize();
+              const tangentUp = new THREE.Vector3().crossVectors(surfaceNormal, tangentRight).normalize();
+              const decalBasis = new THREE.Matrix4().makeBasis(tangentRight, tangentUp, surfaceNormal);
+              const decalOrientation = new THREE.Euler().setFromRotationMatrix(decalBasis);
+              const decalPosition = surfaceHit.point.clone().addScaledVector(surfaceNormal, 0.0025);
+              const decalSize = new THREE.Vector3(0.235, 0.235, 0.055);
+
+              const decalGeometry = new DecalGeometry(frontPanel, decalPosition, decalOrientation, decalSize);
+              // DecalGeometry returns world-space vertices. Convert them into modelRoot-local space
+              // so the printed badge remains attached during the machine's shake animation.
+              const worldToModel = new THREE.Matrix4().copy(modelRoot.matrixWorld).invert();
+              decalGeometry.applyMatrix4(worldToModel);
+              const badge = new THREE.Mesh(decalGeometry, badgeMaterial);
+              badge.name = 'NYChoppers_Printed_Brand_Badge';
+              badge.renderOrder = 6;
               badge.frustumCulled = false;
+              badge.castShadow = false;
+              badge.receiveShadow = false;
               modelRoot.add(badge);
               modelRoot.updateMatrixWorld(true);
             };
