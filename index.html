@@ -1112,6 +1112,20 @@
               object.castShadow = true;
               object.receiveShadow = true;
 
+              // Replace the original branded front display surface with a clean opaque
+              // burgundy-black panel so the source manufacturer's lettering cannot show through.
+              if (object.name === 'Object_31') {
+                object.material = new THREE.MeshStandardMaterial({
+                  color: '#241714',
+                  metalness: 0.28,
+                  roughness: 0.27,
+                  envMapIntensity: 1.35,
+                  side: THREE.DoubleSide
+                });
+                object.material.needsUpdate = true;
+                return;
+              }
+
               const styleMaterial = (source) => {
                 if (!source) return source;
                 if (materialCache.has(source.uuid)) return materialCache.get(source.uuid);
@@ -1132,8 +1146,10 @@
                   material.transparent = true;
                   material.depthWrite = false;
                   material.envMapIntensity = 1.25;
-                  material.emissive.set('#a96e37');
-                  material.emissiveIntensity = 0.22;
+                  // Disable the source screen's glowing text, while retaining other glass parts.
+                  material.emissiveMap = null;
+                  material.emissive.set('#000000');
+                  material.emissiveIntensity = 0;
                 }
                 material.needsUpdate = true;
                 materialCache.set(source.uuid, material);
@@ -1168,9 +1184,36 @@
             modelRoot.position.y -= scaledBounds.min.y;
             modelRoot.updateMatrixWorld(true);
 
+            // Add three restrained warm-white pinstripes to the visible side panel.
+            const stripeMaterial = new THREE.MeshStandardMaterial({
+              color: '#f5ead8',
+              metalness: 0.22,
+              roughness: 0.32,
+              emissive: '#30271c',
+              emissiveIntensity: 0.04
+            });
+            [-0.30, -0.40, -0.50].forEach((y) => {
+              const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(0.40, 0.022, 0.008),
+                stripeMaterial
+              );
+              stripe.name = 'NYChoppers_Vintage_Pinstripe';
+              stripe.position.set(0.015, y, -0.497);
+              stripe.castShadow = false;
+              stripe.receiveShadow = false;
+              stripe.renderOrder = 3;
+              modelRoot.add(stripe);
+            });
+            modelRoot.updateMatrixWorld(true);
+
             const fixedLookTarget = new THREE.Vector3(0, targetHeight * 0.48, 0);
             camera.position.set(-3.85, targetHeight * 0.84, -3.05);
             camera.lookAt(fixedLookTarget);
+
+            // Nudge the fixed model slightly left within the canvas (camera-space horizontal).
+            const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.07);
+            modelRoot.updateMatrixWorld(true);
 
             if (loading) loading.classList.add('is-hidden');
             resizeRenderer();
