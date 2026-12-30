@@ -772,13 +772,18 @@
     margin: 0 0 clamp(8px, 1.2vw, 18px);
   }
   .chopomatic-kicker {
-    margin: 0 0 5px;
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 0 7px 5px;
     color: var(--teal);
     font-family: 'Oswald', sans-serif;
     font-size: clamp(11px, 1.05vw, 16px);
     font-weight: 700;
     letter-spacing: .24em;
     text-indent: .24em;
+    transform: rotate(-2.2deg) skewX(-5deg);
+    transform-origin: left center;
   }
   .chopomatic-title {
     position: relative;
@@ -789,37 +794,41 @@
     margin: 0;
     color: #971b20;
     font-family: 'Bowlby One SC', 'Oswald', sans-serif;
-    font-size: clamp(38px, 4.55vw, 72px);
-    font-style: normal;
+    font-size: clamp(40px, 4.8vw, 76px);
+    font-style: italic;
     font-weight: 400;
-    line-height: .92;
-    letter-spacing: -.045em;
+    line-height: .90;
+    letter-spacing: -.055em;
     text-transform: uppercase;
     text-shadow: 1px 1px 0 rgba(255, 245, 225, .72), 2px 2px 0 rgba(125, 1, 8, .10);
   }
   .chopomatic-title span:first-child {
     display: block;
-    margin: 0 0 -2px 4px;
+    margin: 0 0 -3px 7px;
     font-family: 'Oswald', sans-serif;
-    font-size: .48em;
+    font-size: .54em;
     font-style: italic;
     font-weight: 700;
-    letter-spacing: .015em;
+    letter-spacing: -.015em;
     line-height: 1;
+    transform: rotate(-7deg) skewX(-8deg);
+    transform-origin: left center;
   }
   .chopomatic-title span:last-child {
     display: block;
     white-space: nowrap;
+    transform: rotate(-2.4deg) skewX(-5deg);
+    transform-origin: left center;
   }
   .chopomatic-title::after {
     content: '';
     display: block;
-    width: min(58%, 430px);
-    height: 7px;
-    margin: 8px 0 0 4px;
-    border-radius: 99px;
+    width: min(64%, 470px);
+    height: 8px;
+    margin: 8px 0 0 7px;
+    border-radius: 99px 45% 99px 40%;
     background: #a52329;
-    transform: rotate(-2deg);
+    transform: rotate(-3.8deg) skewX(-24deg);
     transform-origin: left center;
   }
   .chopomatic-poster-body {
@@ -926,54 +935,93 @@
     max-width: 520px;
   }
   .chopomatic-ad-subhead {
-    margin: 0 0 14px;
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 0 16px 3px;
     color: #07534f;
     font-family: 'Lobster', cursive;
-    font-size: clamp(27px, 2.9vw, 46px);
-    line-height: 1.08;
+    font-size: clamp(28px, 3vw, 48px);
+    line-height: 1.02;
     font-weight: 400;
+    letter-spacing: -.025em;
+    transform: rotate(-3.4deg) skewX(-4deg);
+    transform-origin: left center;
+    text-shadow: .45px .45px 0 rgba(7, 83, 79, .16);
+  }
+  .chopomatic-ad-subhead::after {
+    content: '';
+    display: block;
+    width: 78%;
+    height: 5px;
+    margin: 5px 0 0 10px;
+    border-bottom: 3px solid #a52329;
+    border-radius: 50%;
+    transform: rotate(-2.5deg) skewX(-18deg);
   }
   .chopomatic-ad-description {
-    margin: 0 0 16px;
+    max-width: 96%;
+    margin: 0 0 18px 5px;
     color: #263b37;
     font-family: 'Bree Serif', Georgia, serif;
     font-size: clamp(15px, 1.18vw, 19px);
-    line-height: 1.45;
+    font-style: italic;
+    line-height: 1.4;
+    transform: rotate(-1.1deg) skewX(-2deg);
+    transform-origin: left top;
   }
   .chopomatic-ad-claims {
-    display: grid;
-    gap: 3px;
-    margin: 0 0 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0 0 19px 3px;
     padding: 0;
     list-style: none;
     color: #9b2428;
     font-family: 'Oswald', sans-serif;
-    font-size: clamp(19px, 1.8vw, 28px);
+    font-size: clamp(21px, 2vw, 31px);
+    font-style: italic;
     font-weight: 700;
-    line-height: 1.08;
+    line-height: 1.06;
     letter-spacing: .015em;
+    text-shadow: .5px .5px 0 rgba(125, 1, 8, .12);
   }
+  .chopomatic-ad-claims li {
+    width: max-content;
+    max-width: 100%;
+    transform-origin: left center;
+  }
+  .chopomatic-ad-claims li:nth-child(1) { margin-left: 0; transform: rotate(-2.5deg) skewX(-5deg); }
+  .chopomatic-ad-claims li:nth-child(2) { margin-left: 13px; transform: rotate(1.8deg) skewX(-4deg); }
+  .chopomatic-ad-claims li:nth-child(3) { margin-left: 5px; transform: rotate(-1.2deg) skewX(-6deg); }
   .chopomatic-ad-invention {
     display: inline-block;
-    max-width: 88%;
-    margin: 2px 0 18px;
-    padding: 10px 15px 11px;
+    max-width: 94%;
+    margin: 3px 0 20px 2px;
+    padding: 12px 21px 13px 25px;
     color: #fff4e6;
     background: #a52329;
-    border-radius: 3px;
+    border-radius: 2px;
+    clip-path: polygon(2% 8%, 96% 0, 100% 42%, 96% 95%, 3% 100%, 6% 55%);
     font-family: 'Bowlby One SC', 'Oswald', sans-serif;
-    font-size: clamp(15px, 1.3vw, 21px);
-    line-height: 1.16;
+    font-size: clamp(15px, 1.35vw, 22px);
+    font-style: italic;
+    line-height: 1.13;
     letter-spacing: .005em;
-    transform: rotate(-1.5deg);
+    text-align: center;
+    text-shadow: 1px 1px 0 rgba(92, 0, 0, .16);
+    transform: rotate(-3deg) skewX(-4deg);
+    transform-origin: left center;
   }
   .chopomatic-disclaimer {
     width: min(100%, 470px);
     margin-top: 10px;
     padding: 12px 14px 13px;
     border: 1.5px solid #c9857e;
-    border-radius: 13px;
+    border-radius: 13px 16px 12px 15px;
     background: rgba(248, 238, 222, .64);
+    transform: rotate(1deg);
+    transform-origin: left top;
   }
   .chopomatic-disclaimer strong {
     display: block;
@@ -981,9 +1029,12 @@
     color: #07534f;
     font-family: 'Oswald', sans-serif;
     font-size: clamp(16px, 1.45vw, 22px);
+    font-style: italic;
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: .035em;
+    transform: rotate(-1.5deg) skewX(-5deg);
+    transform-origin: left center;
   }
   .chopomatic-disclaimer span {
     display: block;
@@ -1016,7 +1067,9 @@
     .chopomatic-poster { padding: 18px 14px 16px; border-radius: 15px; }
     .chopomatic-poster-head { margin-bottom: 5px; }
     .chopomatic-kicker { font-size: 10px; letter-spacing: .18em; }
-    .chopomatic-title { font-size: clamp(29px, 8.2vw, 43px); line-height: .98; letter-spacing: -.045em; }
+    .chopomatic-title { font-size: clamp(29px, 8.2vw, 43px); line-height: .94; letter-spacing: -.05em; }
+    .chopomatic-title span:last-child { transform: rotate(-1.6deg) skewX(-3deg); transform-origin: left center; }
+    .chopomatic-title::after { transform: rotate(-3deg) skewX(-18deg); }
     .chopomatic-title span:last-child { white-space: normal; }
     .chopomatic-title::after { width: 58%; height: 5px; margin-top: 6px; }
     .chopomatic-poster-body { display: flex; flex-direction: column; gap: 0; min-height: 0; }
@@ -1026,7 +1079,7 @@
     .chopomatic-stage::after { width: 70%; bottom: 5%; height: 24px; }
     .chopomatic-ad-copy { min-height: 0; padding: 5px 0 230px; overflow: visible; }
     .chopomatic-ad-copy-inner { width: 100%; max-width: none; }
-    .chopomatic-ad-subhead { max-width: 100%; margin-bottom: 10px; font-size: clamp(25px, 7vw, 34px); }
+    .chopomatic-ad-subhead { max-width: 100%; margin-bottom: 12px; font-size: clamp(25px, 7vw, 34px); }
     .chopomatic-ad-description { max-width: 100%; margin-bottom: 12px; font-size: 15px; }
     .chopomatic-ad-claims { font-size: 21px; margin-bottom: 12px; }
     .chopomatic-ad-invention { max-width: 100%; font-size: 16px; margin-bottom: 12px; }
@@ -1631,9 +1684,11 @@
             camera.position.set(-3.85, targetHeight * 0.84, -3.05);
             camera.lookAt(fixedLookTarget);
 
-            // Nudge the fixed model slightly left within the canvas (camera-space horizontal).
+            // Keep the complete machine silhouette inside the stage on narrow and desktop layouts.
+            // The previous stronger leftward offset pushed the casing beyond the canvas edge.
             const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-            modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
+            const compactStage = stage.clientWidth < 520;
+            modelRoot.position.addScaledVector(cameraRight, -targetHeight * (compactStage ? 0.025 : 0.055));
             modelRoot.updateMatrixWorld(true);
 
             // Show the fully placed machine immediately, with the hatch open.
