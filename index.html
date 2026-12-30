@@ -1474,6 +1474,136 @@
             modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
 
+            // Load the four food GLBs inside the actual rotating inner drum.
+            // Each asset is normalized by its own bounds, so mixed source units do not affect placement.
+            const addChamberIngredients = async () => {
+              const drumPivot = modelRoot.getObjectByName('washmachine.011_low_18');
+              const drumMesh = modelRoot.getObjectByName('Object_39');
+              if (!drumPivot || !drumMesh) {
+                console.warn('CHOP-O-MATIC ingredients: inner drum anchor was not found.');
+                return;
+              }
+
+              modelRoot.updateMatrixWorld(true);
+              drumPivot.updateWorldMatrix(true, true);
+              const drumBounds = new THREE.Box3().setFromObject(drumMesh);
+              if (drumBounds.isEmpty()) {
+                console.warn('CHOP-O-MATIC ingredients: inner drum bounds are empty.');
+                return;
+              }
+
+              // Put the ingredient cluster at the center of the drum volume, not at the front glass.
+              const chamberCenter = drumPivot.worldToLocal(drumBounds.getCenter(new THREE.Vector3()));
+              const ingredientGroup = new THREE.Group();
+              ingredientGroup.name = 'NYChoppers_Chamber_Ingredients';
+              ingredientGroup.position.copy(chamberCenter).add(new THREE.Vector3(-0.025, 0, 0));
+              drumPivot.add(ingredientGroup);
+
+              const ingredientSpecs = [
+                {
+                  name: 'Fresh Tomato',
+                  url: 'assets/tomato.glb',
+                  size: 0.205,
+                  offset: [-0.045, 0.105, -0.105],
+                  rotation: [0.10, 0.10, -0.10],
+                  finish: 'tomato'
+                },
+                {
+                  name: 'Fresh Onion',
+                  url: 'assets/onion_01__photogrammetry_3d_scan.glb',
+                  size: 0.145,
+                  offset: [0.045, -0.105, 0.105],
+                  rotation: [0.08, -0.18, 0.06],
+                  finish: 'onion'
+                },
+                {
+                  name: 'Red Chili',
+                  url: 'assets/chili_3d_model.glb',
+                  size: 0.235,
+                  offset: [0.055, 0.105, 0.105],
+                  rotation: [0.55, 0.08, 0.18],
+                  finish: 'chili'
+                },
+                {
+                  name: 'Chicken Nugget',
+                  url: 'assets/chicken_nugget.glb',
+                  size: 0.17,
+                  offset: [-0.055, -0.12, -0.105],
+                  rotation: [0.10, 0.35, -0.22],
+                  finish: 'nugget'
+                }
+              ];
+
+              const loadIngredient = async (spec) => {
+                const foodGltf = await loader.loadAsync(spec.url);
+                const foodScene = foodGltf.scene;
+                foodScene.updateMatrixWorld(true);
+                const foodBounds = new THREE.Box3().setFromObject(foodScene);
+                const foodSize = foodBounds.getSize(new THREE.Vector3());
+                const foodCenter = foodBounds.getCenter(new THREE.Vector3());
+                const maxDimension = Math.max(foodSize.x, foodSize.y, foodSize.z);
+                if (!Number.isFinite(maxDimension) || maxDimension < 0.00001) {
+                  throw new Error(`Invalid dimensions for ${spec.name}`);
+                }
+
+                const normalizeScale = spec.size / maxDimension;
+                foodScene.scale.setScalar(normalizeScale);
+                foodScene.position.set(
+                  -foodCenter.x * normalizeScale,
+                  -foodCenter.y * normalizeScale,
+                  -foodCenter.z * normalizeScale
+                );
+
+                foodScene.traverse((object) => {
+                  if (!object.isMesh) return;
+                  object.castShadow = true;
+                  object.receiveShadow = true;
+                  object.frustumCulled = true;
+
+                  const tuneMaterial = (material) => {
+                    if (!material) return material;
+                    if (material.color && spec.finish === 'chili') {
+                      // The pepper file is untextured: give the body a deep red diner finish
+                      // and its smaller stem mesh an olive-green finish.
+                      material.color.set(object.name === 'Object_7' ? '#657744' : '#a71922');
+                      material.metalness = 0.015;
+                      material.roughness = 0.78;
+                    } else if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
+                      material.metalness = 0.0;
+                      material.roughness = spec.finish === 'tomato' ? 0.76 : 0.86;
+                      material.envMapIntensity = 0.72;
+                    }
+                    material.needsUpdate = true;
+                    return material;
+                  };
+
+                  if (Array.isArray(object.material)) {
+                    object.material = object.material.map(tuneMaterial);
+                  } else {
+                    object.material = tuneMaterial(object.material);
+                  }
+                });
+
+                const item = new THREE.Group();
+                item.name = `NYChoppers_Ingredient_${spec.name.replace(/\s+/g, '_')}`;
+                item.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+                item.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2]);
+                item.add(foodScene);
+                ingredientGroup.add(item);
+              };
+
+              const results = await Promise.allSettled(ingredientSpecs.map(loadIngredient));
+              results.forEach((result, index) => {
+                if (result.status === 'rejected') {
+                  console.warn(`CHOP-O-MATIC ingredient failed: ${ingredientSpecs[index].name}`, result.reason);
+                }
+              });
+              modelRoot.updateMatrixWorld(true);
+            };
+            addChamberIngredients().catch((error) => {
+              console.warn('CHOP-O-MATIC ingredients could not be placed:', error);
+            });
+
             // Add the worn maker's badge only after camera/model transforms are final,
             // so its placement uses the real mesh center and true screen-space direction.
             if (heroLogoImage) {
