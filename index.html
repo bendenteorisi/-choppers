@@ -8,7 +8,7 @@
   <title>NY.Choppers — American Style Chopped Sandwiches</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Bowlby+One+SC&family=Lobster&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Bowlby+One+SC&family=Bree+Serif&family=Lobster&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
   :root {
     --cream: #f2e6d2;
@@ -746,7 +746,7 @@
 
 
 
-  /* CHOP-O-MATIC display: new section only; approved hero styles remain unchanged. */
+  /* CHOP-O-MATIC vintage advertisement frame. Hero and 3D animation styles stay untouched. */
   .chopomatic-section {
     position: relative;
     isolation: isolate;
@@ -757,49 +757,60 @@
     overflow: hidden;
     background: transparent;
   }
-  .chopomatic-heading {
+  .chopomatic-poster {
     position: relative;
-    z-index: 2;
-    width: min(68%, 760px);
-    margin: 0;
-    text-align: left;
+    width: 100%;
+    padding: clamp(20px, 2.5vw, 38px);
+    border: 2px solid #c9857e;
+    border-radius: 19px;
+    background: rgba(247, 237, 220, .30);
+    box-shadow: inset 0 0 0 1px rgba(201,133,126,.24), 0 8px 24px rgba(80,48,35,.045);
+  }
+  .chopomatic-poster-head {
+    position: relative;
+    z-index: 3;
+    margin: 0 0 clamp(12px, 1.8vw, 26px);
   }
   .chopomatic-kicker {
     margin: 0 0 5px;
     color: var(--teal);
     font-family: 'Oswald', sans-serif;
-    font-size: clamp(11px, 1.15vw, 17px);
+    font-size: clamp(11px, 1.05vw, 16px);
     font-weight: 700;
-    letter-spacing: .28em;
-    text-indent: .28em;
+    letter-spacing: .24em;
+    text-indent: .24em;
   }
   .chopomatic-title {
     margin: 0;
-    color: var(--red);
+    color: #971b20;
     font-family: 'Bowlby One SC', 'Oswald', sans-serif;
-    font-size: clamp(34px, 4.2vw, 66px);
+    font-size: clamp(38px, 4.55vw, 72px);
     font-style: normal;
     font-weight: 400;
-    line-height: 1;
-    letter-spacing: -.025em;
+    line-height: .98;
+    letter-spacing: -.035em;
     text-transform: uppercase;
-    text-shadow: 1px 1px 0 rgba(255, 245, 225, .72), 2px 2px 0 rgba(125, 1, 8, .12);
+    text-shadow: 1px 1px 0 rgba(255, 245, 225, .72), 2px 2px 0 rgba(125, 1, 8, .10);
   }
   .chopomatic-title span { white-space: nowrap; }
-  .chopomatic-heading::after {
-    content: '';
-    display: block;
-    width: clamp(105px, 16vw, 230px);
-    height: 4px;
-    margin: 15px 0 0;
-    border-radius: 99px;
-    background: var(--red);
-    opacity: .9;
+  .chopomatic-poster-body {
+    display: grid;
+    grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+    align-items: stretch;
+    gap: clamp(12px, 2.2vw, 34px);
+    min-height: 440px;
+  }
+  .chopomatic-machine-column {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .chopomatic-stage {
     position: relative;
-    width: min(68%, 760px);
-    height: clamp(420px, 47vw, 650px);
+    width: 100%;
+    height: clamp(420px, 39vw, 590px);
     margin: 0;
     isolation: isolate;
     touch-action: pan-y;
@@ -808,13 +819,13 @@
     content: '';
     position: absolute;
     z-index: -1;
-    left: 42%;
-    top: 47%;
-    width: min(78%, 760px);
-    aspect-ratio: 1.55;
+    left: 50%;
+    top: 49%;
+    width: min(88%, 760px);
+    aspect-ratio: 1.45;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255,250,239,.92) 0%, rgba(228,207,176,.42) 49%, rgba(125,1,8,.055) 72%, transparent 100%);
+    background: radial-gradient(ellipse, rgba(255,250,239,.90) 0%, rgba(228,207,176,.34) 52%, rgba(125,1,8,.045) 73%, transparent 100%);
     filter: blur(8px);
   }
   .chopomatic-stage::after {
@@ -822,13 +833,13 @@
     position: absolute;
     z-index: -1;
     left: 50%;
-    bottom: 7%;
-    width: min(56%, 520px);
-    height: 34px;
+    bottom: 6%;
+    width: min(65%, 520px);
+    height: 30px;
     transform: translateX(-50%);
     border-radius: 50%;
-    background: rgba(45, 23, 18, .16);
-    filter: blur(18px);
+    background: rgba(45, 23, 18, .15);
+    filter: blur(17px);
   }
   #chopomatic-canvas {
     display: block;
@@ -856,13 +867,8 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .chopomatic-hitbox:focus-visible {
-    outline: 2px solid var(--red);
-    outline-offset: 3px;
-  }
-  .chopomatic-hitbox:disabled {
-    cursor: default;
-  }
+  .chopomatic-hitbox:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .chopomatic-hitbox:disabled { cursor: default; }
   .chopomatic-loading {
     position: absolute;
     left: 50%;
@@ -877,40 +883,127 @@
     white-space: nowrap;
   }
   .chopomatic-loading.is-hidden { display: none; }
-  /* Desktop-only alignment: match the machine's visible left edge to the S in Sandwiches. */
+  .chopomatic-ad-copy {
+    position: relative;
+    min-width: 0;
+    min-height: 440px;
+    padding: clamp(8px, 1.2vw, 18px) 0 0;
+    overflow: hidden;
+  }
+  .chopomatic-ad-copy-inner {
+    position: relative;
+    z-index: 2;
+    width: 61%;
+    max-width: 480px;
+  }
+  .chopomatic-ad-subhead {
+    margin: 0 0 14px;
+    color: #07534f;
+    font-family: 'Lobster', cursive;
+    font-size: clamp(25px, 2.7vw, 43px);
+    line-height: 1.08;
+    font-weight: 400;
+  }
+  .chopomatic-ad-description {
+    margin: 0 0 16px;
+    color: #263b37;
+    font-family: 'Bree Serif', Georgia, serif;
+    font-size: clamp(15px, 1.18vw, 19px);
+    line-height: 1.45;
+  }
+  .chopomatic-ad-claims {
+    display: grid;
+    gap: 3px;
+    margin: 0 0 17px;
+    padding: 0;
+    list-style: none;
+    color: #9b2428;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(19px, 1.8vw, 28px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: .015em;
+  }
+  .chopomatic-ad-invention {
+    margin: 0 0 16px;
+    color: #9b2428;
+    font-family: 'Bowlby One SC', 'Oswald', sans-serif;
+    font-size: clamp(15px, 1.35vw, 21px);
+    line-height: 1.2;
+    letter-spacing: .005em;
+  }
+  .chopomatic-disclaimer {
+    width: min(100%, 470px);
+    margin-top: 10px;
+    padding: 12px 14px 13px;
+    border: 1.5px solid #c9857e;
+    border-radius: 13px;
+    background: rgba(248, 238, 222, .64);
+  }
+  .chopomatic-disclaimer strong {
+    display: block;
+    margin: 0 0 4px;
+    color: #07534f;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(16px, 1.45vw, 22px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: .035em;
+  }
+  .chopomatic-disclaimer span {
+    display: block;
+    color: #263b37;
+    font-family: 'Bree Serif', Georgia, serif;
+    font-size: clamp(12px, .95vw, 15px);
+    line-height: 1.3;
+  }
+  .chopomatic-mascot {
+    position: absolute;
+    z-index: 1;
+    right: -1.5%;
+    bottom: -2px;
+    display: block;
+    width: 40%;
+    max-width: 390px;
+    max-height: 96%;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom right;
+    pointer-events: none;
+    user-select: none;
+  }
   @media (min-width: 761px) {
-    .chopomatic-stage {
-      transform: translateX(calc(-1 * clamp(18px, 1.6vw, 26px)));
-    }
-    .chopomatic-stage::before {
-      left: 37.5%;
-    }
+    .chopomatic-poster { padding: clamp(24px, 2.6vw, 42px); }
   }
   @media (max-width: 760px) {
-    .chopomatic-section {
-      padding: 30px 10px 44px;
-    }
-    .chopomatic-heading {
-      width: 82%;
-      margin: 0;
-      text-align: left;
-    }
-    .chopomatic-kicker {
-      font-size: 10px;
-      margin-bottom: 5px;
-    }
-    .chopomatic-title {
-      font-size: clamp(27px, 7.6vw, 39px);
-      letter-spacing: -.05em;
-    }
-    .chopomatic-heading::after { margin-top: 11px; height: 3px; }
-    .chopomatic-stage {
-      width: 82%;
-      height: clamp(380px, 112vw, 520px);
-      margin: 2px 0 0;
-    }
-    .chopomatic-stage::before { left: 36%; width: 96%; top: 47%; }
-    .chopomatic-stage::after { width: 68%; bottom: 8%; height: 26px; }
+    .chopomatic-section { padding: 28px 10px 42px; }
+    .chopomatic-poster { padding: 18px 14px 16px; border-radius: 15px; }
+    .chopomatic-poster-head { margin-bottom: 5px; }
+    .chopomatic-kicker { font-size: 10px; letter-spacing: .18em; }
+    .chopomatic-title { font-size: clamp(29px, 8.2vw, 43px); line-height: 1.02; letter-spacing: -.045em; }
+    .chopomatic-title span { white-space: normal; }
+    .chopomatic-poster-body { display: flex; flex-direction: column; gap: 0; min-height: 0; }
+    .chopomatic-machine-column { width: 100%; }
+    .chopomatic-stage { width: 100%; height: clamp(350px, 91vw, 470px); margin: 0; }
+    .chopomatic-stage::before { width: 92%; left: 50%; top: 48%; }
+    .chopomatic-stage::after { width: 70%; bottom: 5%; height: 24px; }
+    .chopomatic-ad-copy { min-height: 0; padding: 5px 0 230px; overflow: visible; }
+    .chopomatic-ad-copy-inner { width: 100%; max-width: none; }
+    .chopomatic-ad-subhead { max-width: 100%; margin-bottom: 10px; font-size: clamp(25px, 7vw, 34px); }
+    .chopomatic-ad-description { max-width: 100%; margin-bottom: 12px; font-size: 15px; }
+    .chopomatic-ad-claims { font-size: 21px; margin-bottom: 12px; }
+    .chopomatic-ad-invention { max-width: 100%; font-size: 16px; margin-bottom: 12px; }
+    .chopomatic-disclaimer { width: 100%; padding: 10px 12px; margin-top: 8px; }
+    .chopomatic-disclaimer strong { font-size: 17px; }
+    .chopomatic-disclaimer span { font-size: 13px; }
+    .chopomatic-mascot { width: min(58%, 260px); max-width: 260px; max-height: none; right: 0; bottom: -4px; }
+  }
+  @media (max-width: 390px) {
+    .chopomatic-poster { padding-left: 11px; padding-right: 11px; }
+    .chopomatic-title { font-size: clamp(27px, 7.8vw, 34px); }
+    .chopomatic-stage { height: 340px; }
+    .chopomatic-ad-copy { padding-bottom: 205px; }
+    .chopomatic-mascot { width: min(58%, 225px); }
   }
   @media (prefers-reduced-motion: reduce) {
     #chopomatic-canvas { cursor: default; }
@@ -987,23 +1080,46 @@
     <div class="checker-transition" aria-hidden="true"></div>
 
     <section class="chopomatic-section" id="chop-o-matic" aria-labelledby="chopomatic-title">
-      <div class="chopomatic-heading">
-        <p class="chopomatic-kicker">NY.CHOPPERS ORIGINAL</p>
-        <h2 class="chopomatic-title" id="chopomatic-title">THE <span>CHOP-O-MATIC</span></h2>
+      <div class="chopomatic-poster">
+        <header class="chopomatic-poster-head">
+          <p class="chopomatic-kicker">NY.CHOPPERS ORIGINAL</p>
+          <h2 class="chopomatic-title" id="chopomatic-title"><span data-i18n="adTitleLead">THE</span> <span data-i18n="adTitleMain">CHOP-O-MATIC</span></h2>
+        </header>
+        <div class="chopomatic-poster-body">
+          <div class="chopomatic-machine-column">
+            <div class="chopomatic-stage" id="chopomatic-stage">
+              <canvas id="chopomatic-canvas" aria-label="CHOP-O-MATIC machine, shown from a fixed angle."></canvas>
+              <button class="chopomatic-hitbox" id="chopomatic-hitbox" type="button" aria-label="Press the CHOP-O-MATIC button" hidden></button>
+              <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
+            </div>
+          </div>
+          <div class="chopomatic-ad-copy">
+            <div class="chopomatic-ad-copy-inner">
+              <p class="chopomatic-ad-subhead" data-i18n="adSubhead">Our (Almost) Famous Sandwich Machine!</p>
+              <p class="chopomatic-ad-description" data-i18n="adDescription">Feed it, pull the lever, and let it chop, mix and prepare your Choppers sandwich!</p>
+              <ul class="chopomatic-ad-claims" aria-label="Machine features">
+                <li data-i18n="adClaimOne">CHOPS!</li>
+                <li data-i18n="adClaimTwo">MIXES!</li>
+                <li data-i18n="adClaimThree">PREPARES!</li>
+              </ul>
+              <p class="chopomatic-ad-invention" data-i18n="adInvention">A FUN INVENTION FROM AN ALTERNATE 1957!</p>
+              <div class="chopomatic-disclaimer">
+                <strong data-i18n="adDisclaimerTitle">NOT A REAL MACHINE!</strong>
+                <span data-i18n="adDisclaimerText">A playful piece of Choppers history from a parallel universe.</span>
+              </div>
+            </div>
+            <img class="chopomatic-mascot" src="assets/chopomatic-mascot.png?v=1" alt="A cheerful 1950s Choppers soda-shop mascot pointing upward" loading="lazy" />
+          </div>
+        </div>
       </div>
-      <div class="chopomatic-stage" id="chopomatic-stage">
-        <canvas id="chopomatic-canvas" aria-label="CHOP-O-MATIC machine, shown from a fixed angle."></canvas>
-        <button class="chopomatic-hitbox" id="chopomatic-hitbox" type="button" aria-label="Press the CHOP-O-MATIC button" hidden></button>
-        <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
-      </div>
-      <!-- Footer attribution to add later: “Washing Machine” by re1monsen (Sketchfab), licensed under CC BY 4.0. https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453 | https://creativecommons.org/licenses/by/4.0/ -->
+      <!-- Footer attribution: “Washing Machine” by re1monsen (Sketchfab), licensed under CC BY 4.0. https://sketchfab.com/3d-models/washing-machine-d81d81853a9f478ca9fac019eabcf453 | https://creativecommons.org/licenses/by/4.0/ -->
     </section>
   </main>
 
   <script>
     const copy = {
-      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç' },
-      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation' }
+      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemeleri koyun, kolu çekin; bırakın Choppers sandviçinizi doğrasın, karıştırsın ve hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: 'Paralel bir evrenden Choppers tarihine eğlenceli bir gönderme.' },
+      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Feed it, pull the lever, and let it chop, mix and prepare your Choppers sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'A playful piece of Choppers history from a parallel universe.' }
     };
 
     const langButtons = document.querySelectorAll('[data-lang]');
@@ -1022,26 +1138,6 @@
     langButtons.forEach((button) => {
       button.addEventListener('click', () => setLanguage(button.dataset.lang));
     });
-
-    // Align THE CHOP-O-MATIC title with the left edge of the hero's CHOPPED headline.
-    const heroHeadline = document.querySelector('.hero-title');
-    const machineHeading = document.querySelector('.chopomatic-heading');
-    const machineSection = document.querySelector('.chopomatic-section');
-    function alignMachineHeading() {
-      if (!heroHeadline || !machineHeading || !machineSection) return;
-      const sectionRect = machineSection.getBoundingClientRect();
-      const heroRect = heroHeadline.getBoundingClientRect();
-      const sectionStyle = getComputedStyle(machineSection);
-      const contentLeft = sectionRect.left + parseFloat(sectionStyle.paddingLeft || 0);
-      const contentRight = sectionRect.right - parseFloat(sectionStyle.paddingRight || 0);
-      const leftOffset = Math.max(0, heroRect.left - contentLeft);
-      machineHeading.style.marginLeft = `${leftOffset}px`;
-      machineHeading.style.width = `${Math.max(0, contentRight - heroRect.left)}px`;
-      machineHeading.style.textAlign = 'left';
-    }
-    alignMachineHeading();
-    window.addEventListener('resize', alignMachineHeading, { passive: true });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignMachineHeading);
 
     // Apply the default language during the initial page load as well as on later switches.
     setLanguage('en');
