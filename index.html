@@ -1099,6 +1099,7 @@
     let doorPivot;
     let machineMixer;
     let internalSpinAction;
+    let foodSpinGroup;
     let lastMixerUpdate = performance.now();
     let buttonAnchor;
     let buttonParts = [];
@@ -1212,9 +1213,12 @@
               if (object.name === 'Object_31') {
                 object.material = new THREE.MeshStandardMaterial({
                   color: '#57312b',
-                  metalness: 0.34,
-                  roughness: 0.31,
-                  envMapIntensity: 1.45,
+                  metalness: 0.22,
+                  roughness: 0.27,
+                  opacity: 0.58,
+                  transparent: true,
+                  depthWrite: false,
+                  envMapIntensity: 1.35,
                   side: THREE.DoubleSide
                 });
                 object.material.needsUpdate = true;
@@ -1474,65 +1478,73 @@
             modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
 
-            // Load the four food GLBs inside the actual rotating inner drum.
-            // Each asset is normalized by its own bounds, so mixed source units do not affect placement.
+            // Load the four real food GLBs into the visible hollow of the inner chamber.
+            // The source drum node uses a rotated local basis, so the earlier parent-local
+            // placement could tuck ingredients behind the shell. This cluster is positioned
+            // in the machine's own coordinates, centered inside the circular chamber opening.
             const addChamberIngredients = async () => {
-              const drumPivot = modelRoot.getObjectByName('washmachine.011_low_18');
-              const drumMesh = modelRoot.getObjectByName('Object_39');
-              if (!drumPivot || !drumMesh) {
-                console.warn('CHOP-O-MATIC ingredients: inner drum anchor was not found.');
-                return;
-              }
-
-              modelRoot.updateMatrixWorld(true);
-              drumPivot.updateWorldMatrix(true, true);
-              const drumBounds = new THREE.Box3().setFromObject(drumMesh);
-              if (drumBounds.isEmpty()) {
-                console.warn('CHOP-O-MATIC ingredients: inner drum bounds are empty.');
-                return;
-              }
-
-              // Put the ingredient cluster at the center of the drum volume, not at the front glass.
-              const chamberCenter = drumPivot.worldToLocal(drumBounds.getCenter(new THREE.Vector3()));
-              const ingredientGroup = new THREE.Group();
-              ingredientGroup.name = 'NYChoppers_Chamber_Ingredients';
-              ingredientGroup.position.copy(chamberCenter).add(new THREE.Vector3(-0.025, 0, 0));
-              drumPivot.add(ingredientGroup);
+              foodSpinGroup = new THREE.Group();
+              foodSpinGroup.name = 'NYChoppers_Chamber_FoodSpin';
+              foodSpinGroup.position.set(-0.42, 0.025, 0.0);
+              modelRoot.add(foodSpinGroup);
 
               const ingredientSpecs = [
                 {
                   name: 'Fresh Tomato',
                   url: 'assets/tomato.glb',
-                  size: 0.205,
-                  offset: [-0.045, 0.105, -0.105],
-                  rotation: [0.10, 0.10, -0.10],
+                  size: 0.17,
+                  offset: [0.00, -0.095, -0.065],
+                  rotation: [0.18, 0.24, -0.12],
+                  color: '#b91f2b',
                   finish: 'tomato'
                 },
                 {
                   name: 'Fresh Onion',
                   url: 'assets/onion_01__photogrammetry_3d_scan.glb',
-                  size: 0.145,
-                  offset: [0.045, -0.105, 0.105],
-                  rotation: [0.08, -0.18, 0.06],
+                  size: 0.17,
+                  offset: [-0.045, 0.105, 0.075],
+                  rotation: [0.1, -0.24, 0.08],
+                  color: '#d8c49c',
                   finish: 'onion'
                 },
                 {
                   name: 'Red Chili',
                   url: 'assets/chili_3d_model.glb',
-                  size: 0.235,
-                  offset: [0.055, 0.105, 0.105],
-                  rotation: [0.55, 0.08, 0.18],
+                  size: 0.205,
+                  offset: [0.045, 0.075, -0.145],
+                  rotation: [0.38, 0.15, -0.28],
+                  color: '#a71922',
                   finish: 'chili'
                 },
                 {
                   name: 'Chicken Nugget',
                   url: 'assets/chicken_nugget.glb',
-                  size: 0.17,
-                  offset: [-0.055, -0.12, -0.105],
-                  rotation: [0.10, 0.35, -0.22],
+                  size: 0.14,
+                  offset: [-0.04, -0.115, 0.13],
+                  rotation: [0.18, -0.38, 0.28],
+                  color: '#bd8a4b',
                   finish: 'nugget'
                 }
               ];
+
+              const addFallbackFood = (spec) => {
+                // Small procedural stand-in keeps the chamber populated if a source GLB
+                // has not yet been copied into the GitHub assets folder.
+                const geometry = new THREE.SphereGeometry(spec.size * 0.43, 24, 18);
+                geometry.scale(spec.finish === 'chili' ? 0.58 : 1, spec.finish === 'nugget' ? 0.68 : 1, spec.finish === 'chili' ? 1.65 : 0.9);
+                const material = new THREE.MeshStandardMaterial({
+                  color: spec.color,
+                  roughness: 0.78,
+                  metalness: 0.0
+                });
+                const fallback = new THREE.Mesh(geometry, material);
+                fallback.name = `NYChoppers_Fallback_${spec.name.replace(/\s+/g, '_')}`;
+                fallback.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+                fallback.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2]);
+                fallback.castShadow = true;
+                fallback.receiveShadow = true;
+                foodSpinGroup.add(fallback);
+              };
 
               const loadIngredient = async (spec) => {
                 const foodGltf = await loader.loadAsync(spec.url);
@@ -1558,13 +1570,11 @@
                   if (!object.isMesh) return;
                   object.castShadow = true;
                   object.receiveShadow = true;
-                  object.frustumCulled = true;
+                  object.frustumCulled = false;
 
                   const tuneMaterial = (material) => {
                     if (!material) return material;
                     if (material.color && spec.finish === 'chili') {
-                      // The pepper file is untextured: give the body a deep red diner finish
-                      // and its smaller stem mesh an olive-green finish.
                       material.color.set(object.name === 'Object_7' ? '#657744' : '#a71922');
                       material.metalness = 0.015;
                       material.roughness = 0.78;
@@ -1589,13 +1599,14 @@
                 item.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
                 item.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2]);
                 item.add(foodScene);
-                ingredientGroup.add(item);
+                foodSpinGroup.add(item);
               };
 
               const results = await Promise.allSettled(ingredientSpecs.map(loadIngredient));
               results.forEach((result, index) => {
                 if (result.status === 'rejected') {
-                  console.warn(`CHOP-O-MATIC ingredient failed: ${ingredientSpecs[index].name}`, result.reason);
+                  console.warn(`CHOP-O-MATIC ingredient failed: ${ingredientSpecs[index].name}; using a visible fallback.`, result.reason);
+                  addFallbackFood(ingredientSpecs[index]);
                 }
               });
               modelRoot.updateMatrixWorld(true);
@@ -1666,6 +1677,7 @@
           if (!modelRoot || !doorPivot || !baseModelPosition || !baseModelRotation) return;
 
           if (machineState === 'idle') {
+            if (foodSpinGroup) foodSpinGroup.rotation.x = 0;
             // Slow, continuous open-close loop while the visitor is looking at the machine.
             const phase = ((now - idleAnimationStart) / 1000 % DOOR_LOOP_SECONDS) / DOOR_LOOP_SECONDS;
             const openAmount = (1 - Math.cos(phase * Math.PI * 2)) * 0.5;
@@ -1674,6 +1686,7 @@
             modelRoot.rotation.copy(baseModelRotation);
           } else if (machineState === 'processing') {
             const elapsed = Math.max(0, (now - cycleStart) / 1000);
+            if (foodSpinGroup) foodSpinGroup.rotation.x = Math.min(elapsed, CLOSE_SECONDS + SHAKE_SECONDS) * 4.8;
             const closeProgress = Math.min(1, elapsed / CLOSE_SECONDS);
             doorPivot.rotation.y = cycleDoorStartAngle * (1 - easeInOutCubic(closeProgress));
 
