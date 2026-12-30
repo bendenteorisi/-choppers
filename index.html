@@ -1127,7 +1127,7 @@
       machineState = 'processing';
       cycleStart = performance.now();
       cycleDoorStartAngle = doorPivot.rotation.y;
-      if (foodSpinGroup) foodSpinGroup.rotation.y = 0;
+      if (foodSpinGroup) foodSpinGroup.rotation.x = 0;
       // Start the original animated inner-drum rotation only while the CHOP cycle runs.
       if (internalSpinAction) {
         internalSpinAction.enabled = true;
@@ -1487,134 +1487,95 @@
             // The source drum node uses a rotated local basis, so the earlier parent-local
             // placement could tuck ingredients behind the shell. This cluster is positioned
             // in the machine's own coordinates, centered inside the circular chamber opening.
+            // Use the proven V42 placement frame: the ingredients are children of modelRoot,
+            // positioned in the visible chamber opening. Do not parent them to the GLB drum
+            // pivot; its imported basis is rotated and previously hid the food behind the shell.
             const addChamberIngredients = async () => {
-              // This is the exact node animated by Chopomatic_Internal_Spin.
-              // Its LOCAL Y axis is the drum axle; the circular drum floor is its X/Z plane.
-              const drumSpinNode = modelRoot.getObjectByName('washmachine.011_low_18');
-              if (!drumSpinNode) {
-                throw new Error('Animated inner drum pivot was not found.');
-              }
-
-              // Important: add() keeps a clean identity transform in drum-local space.
-              // Do NOT use attach() here; attach() preserves a previous world transform,
-              // which was the source of the ingredients drifting toward/outside the door.
               foodSpinGroup = new THREE.Group();
               foodSpinGroup.name = 'NYChoppers_Chamber_FoodSpin';
-              foodSpinGroup.position.set(0, 0, 0);
-              foodSpinGroup.rotation.set(0, 0, 0);
-              foodSpinGroup.scale.set(1, 1, 1);
-              drumSpinNode.add(foodSpinGroup);
+              foodSpinGroup.position.set(-0.42, 0.025, 0.0);
+              modelRoot.add(foodSpinGroup);
 
-              // Gravity projected onto the drum's circular cross-section (local X/Z).
-              // This puts the ingredients on the lower inner curve, not on the door plane.
-              const radialDown = new THREE.Vector3(-0.156, 0, 0.988).normalize();
-              const radialUp = radialDown.clone().negate();
-              const floorTangent = new THREE.Vector3(0.988, 0, 0.156).normalize();
-              const drumAxis = new THREE.Vector3(0, 1, 0);
-
-              // Food meshes are Y-up in their source GLBs. Reorient them so their tops
-              // follow gravity correctly in the drum's tilted local coordinate system.
-              const uprightInDrum = new THREE.Quaternion()
-                .setFromUnitVectors(new THREE.Vector3(0, 1, 0), radialUp);
-
+              // Compact 2x2 ingredient cluster inside the circular chamber aperture.
+              // The onion is pulled inward from the cover sweep; nothing sits on the door plane.
               const ingredientSpecs = [
                 {
                   name: 'Fresh Tomato',
                   url: 'assets/tomato.glb',
-                  size: 0.25,
-                  tangent: -0.14,
-                  radius: 0.22,
-                  depth: 0.035,
-                  yaw: 0.35,
+                  size: 0.19,
+                  offset: [0.00, -0.095, -0.065],
+                  rotation: [0.18, 0.24, -0.12],
+                  color: '#c52832',
                   finish: 'tomato'
                 },
                 {
                   name: 'Fresh Onion',
                   url: 'assets/onion_01__photogrammetry_3d_scan.glb',
-                  size: 0.25,
-                  tangent: 0.14,
-                  radius: 0.22,
-                  depth: 0.205,
-                  yaw: -0.30,
+                  size: 0.155,
+                  offset: [-0.035, 0.045, 0.025],
+                  rotation: [0.1, -0.24, 0.08],
+                  color: '#d8c49c',
                   finish: 'onion'
                 },
                 {
                   name: 'Green Chili',
                   url: 'assets/chili_3d_model.glb',
-                  size: 0.32,
-                  tangent: 0.00,
-                  radius: 0.17,
-                  depth: 0.12,
-                  yaw: 0.0,
+                  size: 0.22,
+                  offset: [0.105, 0.035, -0.025],
+                  rotation: [0.38, 0.15, -0.28],
+                  color: '#69bd4c',
                   finish: 'chili'
                 },
                 {
                   name: 'Chicken Nugget',
                   url: 'assets/chicken_nugget.glb',
-                  size: 0.23,
-                  tangent: 0.015,
-                  radius: 0.065,
-                  depth: 0.29,
-                  yaw: 0.60,
+                  size: 0.175,
+                  offset: [0.105, -0.135, 0.075],
+                  rotation: [0.18, -0.38, 0.28],
+                  color: '#d9a15d',
                   finish: 'nugget'
                 }
               ];
 
-              const createFallback = (spec) => {
+              const addFallbackFood = (spec) => {
                 const geometry = new THREE.SphereGeometry(spec.size * 0.43, 24, 18);
-                if (spec.finish === 'chili') geometry.scale(0.55, 0.55, 1.5);
-                if (spec.finish === 'nugget') geometry.scale(1.0, 0.68, 0.82);
-                const fallback = new THREE.Mesh(
-                  geometry,
-                  new THREE.MeshStandardMaterial({
-                    color: spec.finish === 'chili' ? '#63bd45' :
-                           spec.finish === 'tomato' ? '#c52832' :
-                           spec.finish === 'onion' ? '#d8c49c' : '#d9a15d',
-                    roughness: 0.82
-                  })
+                geometry.scale(
+                  spec.finish === 'chili' ? 0.58 : 1,
+                  spec.finish === 'nugget' ? 0.68 : 1,
+                  spec.finish === 'chili' ? 1.65 : 0.9
                 );
+                const material = new THREE.MeshStandardMaterial({
+                  color: spec.color,
+                  roughness: 0.78,
+                  metalness: 0.0
+                });
+                const fallback = new THREE.Mesh(geometry, material);
                 fallback.name = `NYChoppers_Fallback_${spec.name.replace(/\s+/g, '_')}`;
+                fallback.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+                fallback.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2]);
                 fallback.castShadow = true;
                 fallback.receiveShadow = true;
-
-                const item = new THREE.Group();
-                item.name = `NYChoppers_Ingredient_${spec.name.replace(/\s+/g, '_')}`;
-                const radialPosition = radialDown.clone().multiplyScalar(spec.radius)
-                  .add(floorTangent.clone().multiplyScalar(spec.tangent));
-                item.position.copy(radialPosition).addScaledVector(drumAxis, spec.depth);
-                item.quaternion.copy(uprightInDrum);
-                item.quaternion.multiply(
-                  new THREE.Quaternion().setFromAxisAngle(radialUp, spec.yaw)
-                );
-                if (spec.finish === 'chili') {
-                  // The pepper's long source axis is Y; lay it along the drum floor tangent.
-                  item.quaternion.copy(
-                    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), floorTangent)
-                  );
-                }
-                item.add(fallback);
-                foodSpinGroup.add(item);
+                foodSpinGroup.add(fallback);
               };
 
               const loadIngredient = async (spec) => {
                 const foodGltf = await loader.loadAsync(spec.url);
                 const foodScene = foodGltf.scene;
                 foodScene.updateMatrixWorld(true);
-
-                const originalBounds = new THREE.Box3().setFromObject(foodScene);
-                const originalSize = originalBounds.getSize(new THREE.Vector3());
-                const originalCenter = originalBounds.getCenter(new THREE.Vector3());
-                const maxDimension = Math.max(originalSize.x, originalSize.y, originalSize.z);
-                if (!Number.isFinite(maxDimension) || maxDimension <= 0.00001) {
+                const foodBounds = new THREE.Box3().setFromObject(foodScene);
+                const foodSize = foodBounds.getSize(new THREE.Vector3());
+                const foodCenter = foodBounds.getCenter(new THREE.Vector3());
+                const maxDimension = Math.max(foodSize.x, foodSize.y, foodSize.z);
+                if (!Number.isFinite(maxDimension) || maxDimension < 0.00001) {
                   throw new Error(`Invalid dimensions for ${spec.name}`);
                 }
 
-                const uniformScale = spec.size / maxDimension;
-                foodScene.scale.setScalar(uniformScale);
+                const normalizeScale = spec.size / maxDimension;
+                foodScene.scale.setScalar(normalizeScale);
                 foodScene.position.set(
-                  -originalCenter.x * uniformScale,
-                  -originalCenter.y * uniformScale,
-                  -originalCenter.z * uniformScale
+                  -foodCenter.x * normalizeScale,
+                  -foodCenter.y * normalizeScale,
+                  -foodCenter.z * normalizeScale
                 );
 
                 foodScene.traverse((object) => {
@@ -1623,25 +1584,26 @@
                   object.receiveShadow = true;
                   object.frustumCulled = false;
 
-                  const tune = (material) => {
+                  const tuneMaterial = (material) => {
                     if (!material) return material;
-                    if (spec.finish === 'chili' && material.color) {
-                      // Both body and stem are a vivid diner green, not the original dark material.
-                      material.color.set(object.name === 'Object_7' ? '#347d31' : '#72c94c');
-                      material.metalness = 0;
-                      material.roughness = 0.66;
+                    if (material.color && spec.finish === 'chili') {
+                      // Green flesh and a slightly darker green stem; the earlier dark/red
+                      // material made this ingredient almost impossible to see through the glass.
+                      material.color.set(object.name === 'Object_7' ? '#347d31' : '#70c84c');
+                      material.metalness = 0.0;
+                      material.roughness = 0.68;
                       if (material.emissive) {
-                        material.emissive.set('#244f1b');
-                        material.emissiveIntensity = 0.12;
+                        material.emissive.set('#214d1b');
+                        material.emissiveIntensity = 0.10;
                       }
                     } else if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
-                      material.metalness = 0;
-                      material.roughness = spec.finish === 'tomato' ? 0.74 : 0.82;
-                      material.envMapIntensity = 0.9;
+                      material.metalness = 0.0;
+                      material.roughness = spec.finish === 'tomato' ? 0.76 : 0.84;
+                      material.envMapIntensity = 0.78;
                       if (spec.finish === 'nugget' && material.color) {
-                        material.color.multiplyScalar(1.38);
+                        material.color.multiplyScalar(1.35);
                         if (material.emissive) {
-                          material.emissive.set('#a36a32');
+                          material.emissive.set('#8f5c2c');
                           material.emissiveIntensity = 0.12;
                         }
                       }
@@ -1651,32 +1613,16 @@
                   };
 
                   if (Array.isArray(object.material)) {
-                    object.material = object.material.map(tune);
+                    object.material = object.material.map(tuneMaterial);
                   } else {
-                    object.material = tune(object.material);
+                    object.material = tuneMaterial(object.material);
                   }
                 });
 
                 const item = new THREE.Group();
                 item.name = `NYChoppers_Ingredient_${spec.name.replace(/\s+/g, '_')}`;
-
-                const radialPosition = radialDown.clone().multiplyScalar(spec.radius)
-                  .add(floorTangent.clone().multiplyScalar(spec.tangent));
-                item.position.copy(radialPosition).addScaledVector(drumAxis, spec.depth);
-
-                if (spec.finish === 'chili') {
-                  // Lying crosswise along the lower drum surface.
-                  item.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), floorTangent);
-                  item.quaternion.multiply(
-                    new THREE.Quaternion().setFromAxisAngle(floorTangent, spec.yaw)
-                  );
-                } else {
-                  item.quaternion.copy(uprightInDrum);
-                  item.quaternion.multiply(
-                    new THREE.Quaternion().setFromAxisAngle(radialUp, spec.yaw)
-                  );
-                }
-
+                item.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+                item.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2]);
                 item.add(foodScene);
                 foodSpinGroup.add(item);
               };
@@ -1685,14 +1631,13 @@
               results.forEach((result, index) => {
                 if (result.status === 'rejected') {
                   console.warn(
-                    `CHOP-O-MATIC ingredient failed: ${ingredientSpecs[index].name}; using fallback.`,
+                    `CHOP-O-MATIC ingredient failed: ${ingredientSpecs[index].name}; using a visible fallback.`,
                     result.reason
                   );
-                  createFallback(ingredientSpecs[index]);
+                  addFallbackFood(ingredientSpecs[index]);
                 }
               });
 
-              // Explicitly report the four visible children for debugging without changing UI.
               foodSpinGroup.userData.ingredientCount = foodSpinGroup.children.length;
               modelRoot.updateMatrixWorld(true);
             };
@@ -1762,6 +1707,7 @@
           if (!modelRoot || !doorPivot || !baseModelPosition || !baseModelRotation) return;
 
           if (machineState === 'idle') {
+            if (foodSpinGroup) foodSpinGroup.rotation.x = 0;
             // Slow, continuous open-close loop while the visitor is looking at the machine.
             const phase = ((now - idleAnimationStart) / 1000 % DOOR_LOOP_SECONDS) / DOOR_LOOP_SECONDS;
             const openAmount = (1 - Math.cos(phase * Math.PI * 2)) * 0.5;
@@ -1782,13 +1728,11 @@
               if (rest) part.position.set(rest.x + 0.018 * buttonPress, rest.y, rest.z);
             });
 
-            // After the cover closes, the whole machine rattles briefly and settles to a stop.
-            // Give the ingredients a clear local rolling motion around the drum axle.
-            // The food group is a direct child of the animated drum pivot, so it follows
-            // the original drum rotation as well as this secondary ingredient movement.
+            // The ingredient cluster uses the proven chamber-space X axis from V42.
+            // Rotate it around the chamber center only while the machine is processing.
             if (foodSpinGroup) {
               const spinElapsed = Math.max(0, elapsed - CLOSE_SECONDS);
-              foodSpinGroup.rotation.y = spinElapsed * 1.35;
+              foodSpinGroup.rotation.x = Math.min(spinElapsed, SHAKE_SECONDS) * 4.8;
             }
 
             const shakeElapsed = elapsed - CLOSE_SECONDS;
