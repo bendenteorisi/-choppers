@@ -1679,7 +1679,7 @@
             // It stays hidden during idle/processing, appears inside the chamber after
             // the ingredients disappear, then exits and lands beside the machine.
             const loadSandwichPackage = async () => {
-              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=51');
+              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=53');
               const bagAsset = bagGltf.scene;
               bagAsset.updateMatrixWorld(true);
 
@@ -1707,7 +1707,7 @@
               }
 
               // The bag should be recognisable but comfortably fit through the round hatch.
-              const desiredBagHeight = targetHeight * 0.205;
+              const desiredBagHeight = targetHeight * 0.28;
               const bagScale = desiredBagHeight / rawSize.y;
               const bagContent = new THREE.Group();
               bagContent.name = 'NYChoppers_PaperBag_Normalized';
