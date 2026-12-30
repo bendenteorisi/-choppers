@@ -1106,6 +1106,7 @@
     let packageLandWorld = null;
     let packageBaseQuaternion = null;
     let packageFallQuaternion = null;
+    let packageRestQuaternion = null;
     let packageReady = false;
     let packageDimensions = null;
     let serveStart = 0;
@@ -1795,9 +1796,12 @@
               const fallAxis = new THREE.Vector3()
                 .crossVectors(new THREE.Vector3(0, 1, 0), screenRight)
                 .normalize();
-              const fallAngle = 1.12;
+              // Keep a very small lean while the package is falling, then return it
+              // to a fully upright resting pose once it reaches the floor.
+              const fallAngle = 0.10;
               const fallDelta = new THREE.Quaternion().setFromAxisAngle(fallAxis, fallAngle);
               packageFallQuaternion = fallDelta.clone().multiply(packageBaseQuaternion);
+              packageRestQuaternion = packageBaseQuaternion.clone();
 
               const projectedHalfHeight = 0.5 * (
                 Math.abs(Math.cos(fallAngle)) * packageDimensions.y +
@@ -2014,6 +2018,10 @@
                   // A small rotation makes it tumble naturally as it leaves the machine.
                   sandwichPackageGroup.quaternion.copy(packageBaseQuaternion)
                     .slerp(packageFallQuaternion, easeInOutCubic(fallT));
+                  if (fallT > 0.72) {
+                    const straighten = easeInOutCubic((fallT - 0.72) / 0.28);
+                    sandwichPackageGroup.quaternion.slerp(packageRestQuaternion, straighten);
+                  }
                 }
 
                 sandwichPackageGroup.position.copy(current);
@@ -2029,7 +2037,7 @@
 
               if (serveElapsed >= PACKAGE_SETTLE_SECONDS) {
                 sandwichPackageGroup.position.copy(packageLandWorld);
-                sandwichPackageGroup.quaternion.copy(packageFallQuaternion);
+                sandwichPackageGroup.quaternion.copy(packageRestQuaternion);
                 sandwichPackageGroup.visible = true;
                 machineState = 'done';
                 doorPivot.rotation.y = DOOR_MAX_ANGLE;
@@ -2043,7 +2051,7 @@
             modelRoot.rotation.copy(baseModelRotation);
             if (sandwichPackageGroup && packageLandWorld && packageFallQuaternion) {
               sandwichPackageGroup.position.copy(packageLandWorld);
-              sandwichPackageGroup.quaternion.copy(packageFallQuaternion);
+              sandwichPackageGroup.quaternion.copy(packageRestQuaternion);
               sandwichPackageGroup.visible = true;
             }
           }
