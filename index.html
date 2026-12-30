@@ -1492,7 +1492,7 @@
                 {
                   name: 'Fresh Tomato',
                   url: 'assets/tomato.glb',
-                  size: 0.17,
+                  size: 0.22,
                   offset: [0.00, -0.095, -0.065],
                   rotation: [0.18, 0.24, -0.12],
                   color: '#b91f2b',
@@ -1501,7 +1501,7 @@
                 {
                   name: 'Fresh Onion',
                   url: 'assets/onion_01__photogrammetry_3d_scan.glb',
-                  size: 0.17,
+                  size: 0.22,
                   offset: [-0.045, 0.105, 0.075],
                   rotation: [0.1, -0.24, 0.08],
                   color: '#d8c49c',
@@ -1510,18 +1510,18 @@
                 {
                   name: 'Red Chili',
                   url: 'assets/chili_3d_model.glb',
-                  size: 0.205,
-                  offset: [0.045, 0.075, -0.145],
-                  rotation: [0.38, 0.15, -0.28],
+                  size: 0.265,
+                  offset: [-0.07, 0.005, -0.02],
+                  rotation: [0.25, 0.18, -0.86],
                   color: '#a71922',
                   finish: 'chili'
                 },
                 {
                   name: 'Chicken Nugget',
                   url: 'assets/chicken_nugget.glb',
-                  size: 0.14,
-                  offset: [-0.04, -0.115, 0.13],
-                  rotation: [0.18, -0.38, 0.28],
+                  size: 0.215,
+                  offset: [0.02, -0.145, -0.03],
+                  rotation: [0.28, -0.22, 0.12],
                   color: '#bd8a4b',
                   finish: 'nugget'
                 }
@@ -1575,13 +1575,24 @@
                   const tuneMaterial = (material) => {
                     if (!material) return material;
                     if (material.color && spec.finish === 'chili') {
-                      material.color.set(object.name === 'Object_7' ? '#657744' : '#a71922');
+                      material.color.set(object.name === 'Object_7' ? '#66834b' : '#cf4a2d');
                       material.metalness = 0.015;
-                      material.roughness = 0.78;
+                      material.roughness = 0.72;
+                      if (material.emissive) {
+                        material.emissive.set(object.name === 'Object_7' ? '#17240d' : '#4a170c');
+                        material.emissiveIntensity = 0.09;
+                      }
                     } else if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
                       material.metalness = 0.0;
-                      material.roughness = spec.finish === 'tomato' ? 0.76 : 0.86;
-                      material.envMapIntensity = 0.72;
+                      material.roughness = spec.finish === 'tomato' ? 0.76 : 0.84;
+                      material.envMapIntensity = 0.85;
+                      if (spec.finish === 'nugget' && material.color) {
+                        material.color.multiplyScalar(1.18);
+                        if (material.emissive) {
+                          material.emissive.set('#5b3515');
+                          material.emissiveIntensity = 0.075;
+                        }
+                      }
                     }
                     material.needsUpdate = true;
                     return material;
