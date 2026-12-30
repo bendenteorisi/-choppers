@@ -1731,6 +1731,9 @@
                 packageStartWorld.y,
                 camera.position.z
               );
+              // The GLB's printed side is on the opposite local face from the blank side.
+              // Turn the bag 180 degrees around its upright axis so CHOPPERS faces the camera.
+              sandwichPackageGroup.rotateY(Math.PI);
               packageBaseQuaternion = sandwichPackageGroup.quaternion.clone();
 
               // The package exits through the hatch, then drops just to the viewer's right
