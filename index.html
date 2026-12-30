@@ -1116,7 +1116,7 @@
     let baseModelPosition;
     let baseModelRotation;
     let idleAnimationStart = 0;
-    let machineState = 'idle';
+    let machineState = 'loading';
     let cycleStart = 0;
     let cycleDoorStartAngle = 0;
     let animationFrame = 0;
@@ -1323,7 +1323,8 @@
               .filter(Boolean);
             buttonRestPositions = new Map(buttonParts.map((part) => [part, part.position.clone()]));
             buttonAnchor = modelRoot.getObjectByName('Object_25') || buttonParts[0] || null;
-            doorPivot.rotation.y = 0;
+            // Start with the hatch open on the very first visible frame.
+            doorPivot.rotation.y = DOOR_MAX_ANGLE;
             modelRoot.updateMatrixWorld(true);
 
             // Normalize the source model's scale and place its base on the visual floor.
@@ -1501,6 +1502,15 @@
             modelRoot.position.addScaledVector(cameraRight, -targetHeight * 0.18);
             modelRoot.updateMatrixWorld(true);
 
+            // Show the fully placed machine immediately, with the hatch open.
+            // Keep it in a non-interactive loading state while food/bag assets finish loading.
+            baseModelPosition = modelRoot.position.clone();
+            baseModelRotation = modelRoot.rotation.clone();
+            doorPivot.rotation.y = DOOR_MAX_ANGLE;
+            machineState = 'loading';
+            if (loading) loading.classList.add('is-hidden');
+            resizeRenderer();
+
             // Load the four real food GLBs into the visible hollow of the inner chamber.
             // The source drum node uses a rotated local basis, so the earlier parent-local
             // placement could tuck ingredients behind the shell. This cluster is positioned
@@ -1669,9 +1679,25 @@
             // It stays hidden during idle/processing, appears inside the chamber after
             // the ingredients disappear, then exits and lands beside the machine.
             const loadSandwichPackage = async () => {
-              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb');
+              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=51');
               const bagAsset = bagGltf.scene;
               bagAsset.updateMatrixWorld(true);
+
+              let brandedDiffuseFound = false;
+              bagAsset.traverse((object) => {
+                if (!object.isMesh) return;
+                const materials = Array.isArray(object.material) ? object.material : [object.material];
+                materials.forEach((material) => {
+                  if (material && material.map) {
+                    material.map.colorSpace = THREE.SRGBColorSpace;
+                    material.map.needsUpdate = true;
+                    brandedDiffuseFound = true;
+                  }
+                });
+              });
+              if (!brandedDiffuseFound) {
+                throw new Error('The branded paper-bag diffuse texture is missing. Upload the V51 GLB asset.');
+              }
 
               const rawBounds = new THREE.Box3().setFromObject(bagAsset);
               const rawSize = rawBounds.getSize(new THREE.Vector3());
@@ -1698,6 +1724,11 @@
                   if (!material) return material;
                   const clone = material.clone();
                   clone.side = THREE.DoubleSide;
+                  if (clone.map) {
+                    clone.map.colorSpace = THREE.SRGBColorSpace;
+                    clone.map.needsUpdate = true;
+                  }
+                  clone.color.set('#ffffff');
                   clone.metalness = 0;
                   clone.roughness = 0.88;
                   clone.envMapIntensity = 0.65;
@@ -1733,6 +1764,8 @@
               );
               // The GLB's printed side is on the opposite local face from the blank side.
               // Turn the bag 180 degrees around its upright axis so CHOPPERS faces the camera.
+              // The legible branded front is the GLB's local -Z face.
+              // Turn 180 degrees after lookAt so this printed side, not the blank back, faces the visitor.
               sandwichPackageGroup.rotateY(Math.PI);
               packageBaseQuaternion = sandwichPackageGroup.quaternion.clone();
 
@@ -1803,7 +1836,9 @@
 
             baseModelPosition = modelRoot.position.clone();
             baseModelRotation = modelRoot.rotation.clone();
-            idleAnimationStart = performance.now();
+            doorPivot.rotation.y = DOOR_MAX_ANGLE;
+            idleAnimationStart = performance.now() - (DOOR_LOOP_SECONDS * 500);
+            machineState = 'idle';
             if (buttonHitbox && buttonAnchor && packageReady) buttonHitbox.hidden = false;
 
             if (loading && packageReady) loading.classList.add('is-hidden');
