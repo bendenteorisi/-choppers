@@ -1100,6 +1100,15 @@
     let machineMixer;
     let internalSpinAction;
     let foodSpinGroup;
+    let sandwichPackageGroup;
+    let packageStartWorld = null;
+    let packageExitWorld = null;
+    let packageLandWorld = null;
+    let packageBaseQuaternion = null;
+    let packageFallQuaternion = null;
+    let packageReady = false;
+    let packageDimensions = null;
+    let serveStart = 0;
     let lastMixerUpdate = performance.now();
     let buttonAnchor;
     let buttonParts = [];
@@ -1117,17 +1126,26 @@
     const DOOR_LOOP_SECONDS = 5.4;
     const CLOSE_SECONDS = 0.62;
     const SHAKE_SECONDS = 2.45;
+    const SERVE_DOOR_SECONDS = 0.62;
+    const PACKAGE_EXIT_DELAY = 0.48;
+    const PACKAGE_TRAVEL_SECONDS = 1.42;
+    const PACKAGE_SETTLE_SECONDS = 2.12;
 
     function easeInOutCubic(t) {
       return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function pressChopButton() {
-      if (machineState !== 'idle' || !doorPivot || !modelRoot) return;
+      if (machineState !== 'idle' || !doorPivot || !modelRoot || !packageReady) return;
       machineState = 'processing';
       cycleStart = performance.now();
       cycleDoorStartAngle = doorPivot.rotation.y;
-      if (foodSpinGroup) foodSpinGroup.rotation.x = 0;
+      if (foodSpinGroup) {
+        foodSpinGroup.visible = true;
+        foodSpinGroup.rotation.set(0, 0, 0);
+        foodSpinGroup.scale.setScalar(1);
+      }
+      if (sandwichPackageGroup) sandwichPackageGroup.visible = false;
       // Start the original animated inner-drum rotation only while the CHOP cycle runs.
       if (internalSpinAction) {
         internalSpinAction.enabled = true;
@@ -1199,7 +1217,7 @@
         const loader = new GLTFLoader();
         loader.load(
           'assets/washing-machine-choppers.glb',
-          (gltf) => {
+          async (gltf) => {
             modelRoot = gltf.scene;
 
             const materialCache = new Map();
@@ -1641,9 +1659,134 @@
               foodSpinGroup.userData.ingredientCount = foodSpinGroup.children.length;
               modelRoot.updateMatrixWorld(true);
             };
-            addChamberIngredients().catch((error) => {
+            try {
+              await addChamberIngredients();
+            } catch (error) {
               console.warn('CHOP-O-MATIC ingredients could not be placed:', error);
-            });
+            }
+
+            // Load the real branded paper bag as a second independent 3D object.
+            // It stays hidden during idle/processing, appears inside the chamber after
+            // the ingredients disappear, then exits and lands beside the machine.
+            const loadSandwichPackage = async () => {
+              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb');
+              const bagAsset = bagGltf.scene;
+              bagAsset.updateMatrixWorld(true);
+
+              const rawBounds = new THREE.Box3().setFromObject(bagAsset);
+              const rawSize = rawBounds.getSize(new THREE.Vector3());
+              const rawCenter = rawBounds.getCenter(new THREE.Vector3());
+              if (!Number.isFinite(rawSize.y) || rawSize.y < 0.00001) {
+                throw new Error('The sandwich bag model has invalid dimensions.');
+              }
+
+              // The bag should be recognisable but comfortably fit through the round hatch.
+              const desiredBagHeight = targetHeight * 0.205;
+              const bagScale = desiredBagHeight / rawSize.y;
+              const bagContent = new THREE.Group();
+              bagContent.name = 'NYChoppers_PaperBag_Normalized';
+              bagContent.scale.setScalar(bagScale);
+              // The GLB root already has a non-zero transform; subtract the measured
+              // center from its existing position (do not replace it with -center).
+              bagAsset.position.sub(rawCenter);
+              bagAsset.traverse((object) => {
+                if (!object.isMesh) return;
+                object.castShadow = true;
+                object.receiveShadow = true;
+                object.frustumCulled = false;
+                const setPaperFinish = (material) => {
+                  if (!material) return material;
+                  const clone = material.clone();
+                  clone.side = THREE.DoubleSide;
+                  clone.metalness = 0;
+                  clone.roughness = 0.88;
+                  clone.envMapIntensity = 0.65;
+                  clone.needsUpdate = true;
+                  return clone;
+                };
+                if (Array.isArray(object.material)) {
+                  object.material = object.material.map(setPaperFinish);
+                } else {
+                  object.material = setPaperFinish(object.material);
+                }
+              });
+              bagContent.add(bagAsset);
+
+              sandwichPackageGroup = new THREE.Group();
+              sandwichPackageGroup.name = 'NYChoppers_Finished_Sandwich_Package';
+              sandwichPackageGroup.add(bagContent);
+              scene.add(sandwichPackageGroup);
+              sandwichPackageGroup.visible = false;
+
+              packageDimensions = rawSize.clone().multiplyScalar(bagScale);
+
+              // Start at the same chamber center used by the ingredients.
+              modelRoot.updateMatrixWorld(true);
+              packageStartWorld = modelRoot.localToWorld(new THREE.Vector3(-0.42, 0.025, 0.0));
+
+              // Keep the printed front aimed toward the visitor, with the bag upright.
+              sandwichPackageGroup.position.copy(packageStartWorld);
+              sandwichPackageGroup.lookAt(
+                camera.position.x,
+                packageStartWorld.y,
+                camera.position.z
+              );
+              packageBaseQuaternion = sandwichPackageGroup.quaternion.clone();
+
+              // The package exits through the hatch, then drops just to the viewer's right
+              // of the machine. Its floor position accounts for the final tilted orientation.
+              const screenRight = new THREE.Vector3(1, 0, 0)
+                .applyQuaternion(camera.quaternion);
+              screenRight.y = 0;
+              screenRight.normalize();
+
+              const towardViewer = new THREE.Vector3()
+                .subVectors(camera.position, fixedLookTarget);
+              towardViewer.y = 0;
+              towardViewer.normalize();
+
+              const machineBounds = new THREE.Box3().setFromObject(modelRoot);
+              const machineSize = machineBounds.getSize(new THREE.Vector3());
+              const machineCenter = machineBounds.getCenter(new THREE.Vector3());
+              const projectedMachineWidth =
+                Math.abs(screenRight.x) * machineSize.x +
+                Math.abs(screenRight.z) * machineSize.z;
+
+              packageExitWorld = packageStartWorld.clone()
+                .addScaledVector(towardViewer, targetHeight * 0.17)
+                .add(new THREE.Vector3(0, targetHeight * 0.015, 0));
+
+              const fallAxis = new THREE.Vector3()
+                .crossVectors(new THREE.Vector3(0, 1, 0), screenRight)
+                .normalize();
+              const fallAngle = 1.12;
+              const fallDelta = new THREE.Quaternion().setFromAxisAngle(fallAxis, fallAngle);
+              packageFallQuaternion = fallDelta.clone().multiply(packageBaseQuaternion);
+
+              const projectedHalfHeight = 0.5 * (
+                Math.abs(Math.cos(fallAngle)) * packageDimensions.y +
+                Math.abs(Math.sin(fallAngle)) * packageDimensions.x
+              );
+
+              packageLandWorld = machineCenter.clone()
+                .addScaledVector(screenRight, projectedMachineWidth * 0.5 + packageDimensions.x * 0.40)
+                .addScaledVector(towardViewer, targetHeight * 0.12);
+              packageLandWorld.y = machineBounds.min.y + projectedHalfHeight + 0.018;
+
+              sandwichPackageGroup.scale.setScalar(0.88);
+              packageReady = true;
+            };
+
+            try {
+              await loadSandwichPackage();
+            } catch (error) {
+              packageReady = false;
+              console.error('CHOP-O-MATIC sandwich package could not be loaded:', error);
+              if (loading) {
+                loading.textContent = 'THE SANDWICH BAG IS NOT READY. PLEASE REFRESH.';
+                loading.classList.remove('is-hidden');
+              }
+            }
 
             // Add the worn maker's badge only after camera/model transforms are final,
             // so its placement uses the real mesh center and true screen-space direction.
@@ -1658,9 +1801,9 @@
             baseModelPosition = modelRoot.position.clone();
             baseModelRotation = modelRoot.rotation.clone();
             idleAnimationStart = performance.now();
-            if (buttonHitbox && buttonAnchor) buttonHitbox.hidden = false;
+            if (buttonHitbox && buttonAnchor && packageReady) buttonHitbox.hidden = false;
 
-            if (loading) loading.classList.add('is-hidden');
+            if (loading && packageReady) loading.classList.add('is-hidden');
             resizeRenderer();
           },
           undefined,
@@ -1706,8 +1849,17 @@
         function updateMachineAnimation(now) {
           if (!modelRoot || !doorPivot || !baseModelPosition || !baseModelRotation) return;
 
+          const clamp01 = (value) => Math.max(0, Math.min(1, value));
+          const lerp = (a, b, t) => a + (b - a) * t;
+
           if (machineState === 'idle') {
-            if (foodSpinGroup) foodSpinGroup.rotation.x = 0;
+            if (foodSpinGroup) {
+              foodSpinGroup.visible = true;
+              foodSpinGroup.rotation.set(0, 0, 0);
+              foodSpinGroup.scale.setScalar(1);
+            }
+            if (sandwichPackageGroup) sandwichPackageGroup.visible = false;
+
             // Slow, continuous open-close loop while the visitor is looking at the machine.
             const phase = ((now - idleAnimationStart) / 1000 % DOOR_LOOP_SECONDS) / DOOR_LOOP_SECONDS;
             const openAmount = (1 - Math.cos(phase * Math.PI * 2)) * 0.5;
@@ -1728,15 +1880,19 @@
               if (rest) part.position.set(rest.x + 0.018 * buttonPress, rest.y, rest.z);
             });
 
-            // The ingredient cluster uses the proven chamber-space X axis from V42.
-            // Rotate it around the chamber center only while the machine is processing.
-            if (foodSpinGroup) {
-              const spinElapsed = Math.max(0, elapsed - CLOSE_SECONDS);
-              foodSpinGroup.rotation.x = Math.min(spinElapsed, SHAKE_SECONDS) * 4.8;
-            }
-
             const shakeElapsed = elapsed - CLOSE_SECONDS;
             if (shakeElapsed >= 0 && shakeElapsed < SHAKE_SECONDS) {
+              // Ingredients roll quickly while the drum and cabinet shake.
+              const spinElapsed = Math.max(0, shakeElapsed);
+              if (foodSpinGroup) {
+                foodSpinGroup.rotation.x = spinElapsed * 4.8;
+                foodSpinGroup.rotation.z = Math.sin(spinElapsed * 8.0) * 0.045;
+                const disappearStart = SHAKE_SECONDS - 0.38;
+                const disappearProgress = clamp01((shakeElapsed - disappearStart) / 0.38);
+                const ingredientScale = 1 - easeInOutCubic(disappearProgress) * 0.96;
+                foodSpinGroup.scale.setScalar(ingredientScale);
+              }
+
               const attack = Math.min(1, shakeElapsed / 0.16);
               const release = Math.min(1, (SHAKE_SECONDS - shakeElapsed) / 0.48);
               const envelope = attack * release;
@@ -1753,26 +1909,105 @@
                 baseModelRotation.z + Math.sin(shakeElapsed * frequency) * 0.012 * envelope
               );
             } else if (shakeElapsed >= SHAKE_SECONDS) {
-              machineState = 'done';
-              // Freeze the drum at the final position when the machine finishes.
+              // The chopped ingredients disappear and the finished bag takes their place.
               if (internalSpinAction) internalSpinAction.paused = true;
-              doorPivot.rotation.y = 0;
+              if (foodSpinGroup) {
+                foodSpinGroup.visible = false;
+                foodSpinGroup.scale.setScalar(1);
+              }
               modelRoot.position.copy(baseModelPosition);
               modelRoot.rotation.copy(baseModelRotation);
+              doorPivot.rotation.y = 0;
               buttonParts.forEach((part) => {
                 const rest = buttonRestPositions.get(part);
                 if (rest) part.position.copy(rest);
               });
-              if (buttonHitbox) buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC cycle complete');
+
+              if (sandwichPackageGroup && packageReady && machineState !== 'serving') {
+                sandwichPackageGroup.visible = true;
+                sandwichPackageGroup.position.copy(packageStartWorld);
+                sandwichPackageGroup.quaternion.copy(packageBaseQuaternion);
+                sandwichPackageGroup.scale.setScalar(0.78);
+              }
+              machineState = 'serving';
+              serveStart = now;
             } else {
               modelRoot.position.copy(baseModelPosition);
               modelRoot.rotation.copy(baseModelRotation);
             }
-          } else {
-            // Completed: keep the cover closed and the machine perfectly still.
-            doorPivot.rotation.y = 0;
+          } else if (machineState === 'serving') {
+            const serveElapsed = Math.max(0, (now - serveStart) / 1000);
+            const doorProgress = clamp01(serveElapsed / SERVE_DOOR_SECONDS);
+            doorPivot.rotation.y = DOOR_MAX_ANGLE * easeInOutCubic(doorProgress);
             modelRoot.position.copy(baseModelPosition);
             modelRoot.rotation.copy(baseModelRotation);
+
+            if (sandwichPackageGroup && packageReady) {
+              const revealProgress = clamp01(serveElapsed / 0.30);
+              sandwichPackageGroup.scale.setScalar(lerp(0.78, 1.0, easeInOutCubic(revealProgress)));
+
+              const travelElapsed = serveElapsed - PACKAGE_EXIT_DELAY;
+              const travelProgress = clamp01(travelElapsed / PACKAGE_TRAVEL_SECONDS);
+
+              if (travelElapsed <= 0) {
+                // Brief reveal: the wrapped sandwich is visible just inside the open chamber.
+                sandwichPackageGroup.position.copy(packageStartWorld);
+                sandwichPackageGroup.quaternion.copy(packageBaseQuaternion);
+              } else {
+                // First slide the bag through the hatch; then let gravity take it down beside the machine.
+                const slideEnd = 0.28;
+                const slideT = clamp01(travelProgress / slideEnd);
+                const fallT = clamp01((travelProgress - slideEnd) / (1 - slideEnd));
+
+                const exitPoint = packageExitWorld.clone();
+                const landingPoint = packageLandWorld.clone();
+
+                const current = new THREE.Vector3();
+                if (travelProgress < slideEnd) {
+                  const slideEase = easeInOutCubic(slideT);
+                  current.lerpVectors(packageStartWorld, exitPoint, slideEase);
+                  current.y += Math.sin(slideT * Math.PI) * 0.045;
+                  sandwichPackageGroup.quaternion.copy(packageBaseQuaternion);
+                } else {
+                  const fallEase = easeInOutCubic(fallT);
+                  current.lerpVectors(exitPoint, landingPoint, fallEase);
+                  current.y += Math.sin(fallT * Math.PI) * 0.18;
+
+                  // A small rotation makes it tumble naturally as it leaves the machine.
+                  sandwichPackageGroup.quaternion.copy(packageBaseQuaternion)
+                    .slerp(packageFallQuaternion, easeInOutCubic(fallT));
+                }
+
+                sandwichPackageGroup.position.copy(current);
+
+                // One small paper-bag bounce after touching the floor, then settle.
+                if (travelProgress > 0.88) {
+                  const bounceT = clamp01((travelProgress - 0.88) / 0.12);
+                  const bounce = Math.sin(bounceT * Math.PI) * 0.055 * (1 - bounceT);
+                  sandwichPackageGroup.position.y += bounce;
+                  sandwichPackageGroup.rotateY(Math.sin(bounceT * Math.PI * 2) * 0.035 * (1 - bounceT));
+                }
+              }
+
+              if (serveElapsed >= PACKAGE_SETTLE_SECONDS) {
+                sandwichPackageGroup.position.copy(packageLandWorld);
+                sandwichPackageGroup.quaternion.copy(packageFallQuaternion);
+                sandwichPackageGroup.visible = true;
+                machineState = 'done';
+                doorPivot.rotation.y = DOOR_MAX_ANGLE;
+                if (buttonHitbox) buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC cycle complete');
+              }
+            }
+          } else {
+            // Completed: keep the cover open and the finished sandwich beside the machine.
+            doorPivot.rotation.y = DOOR_MAX_ANGLE;
+            modelRoot.position.copy(baseModelPosition);
+            modelRoot.rotation.copy(baseModelRotation);
+            if (sandwichPackageGroup && packageLandWorld && packageFallQuaternion) {
+              sandwichPackageGroup.position.copy(packageLandWorld);
+              sandwichPackageGroup.quaternion.copy(packageFallQuaternion);
+              sandwichPackageGroup.visible = true;
+            }
           }
 
           modelRoot.updateMatrixWorld(true);
