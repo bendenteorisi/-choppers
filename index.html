@@ -782,6 +782,7 @@
     font-weight: 700;
     letter-spacing: .24em;
     text-indent: .24em;
+    text-shadow: 0 1px 0 rgba(248, 239, 220, .85), 1px 2px 0 rgba(3, 65, 60, .18), 2px 3px 5px rgba(40, 30, 20, .12);
     transform: rotate(-2.2deg) skewX(-5deg);
     transform-origin: left center;
   }
@@ -800,7 +801,7 @@
     line-height: .90;
     letter-spacing: -.055em;
     text-transform: uppercase;
-    text-shadow: 1px 1px 0 rgba(255, 245, 225, .72), 2px 2px 0 rgba(125, 1, 8, .10);
+    text-shadow: 0 1px 0 rgba(255, 245, 225, .78), 2px 2px 0 rgba(125, 1, 8, .22), 4px 5px 0 rgba(82, 14, 14, .12), 5px 7px 9px rgba(52, 20, 14, .16);
   }
   .chopomatic-title span:first-child {
     display: block;
@@ -907,6 +908,54 @@
   }
   .chopomatic-hitbox:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
   .chopomatic-hitbox:disabled { cursor: default; }
+  .chopomatic-press-layer {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    pointer-events: none;
+  }
+  .chopomatic-press-layer[hidden] { display: none; }
+  .chopomatic-press-label {
+    position: absolute;
+    z-index: 2;
+    display: inline-block;
+    padding: 6px 13px 7px;
+    color: #fff4e4;
+    background: #a52329;
+    border: 2px solid #f8ead5;
+    border-radius: 3px 5px 3px 5px;
+    box-shadow: 0 2px 0 rgba(103, 22, 24, .38), 2px 4px 7px rgba(40, 20, 15, .20);
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(14px, 1.25vw, 18px);
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: .12em;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(85, 0, 0, .35);
+    transform: rotate(-7deg) skewX(-5deg);
+    animation: press-callout-pulse 1.8s ease-in-out infinite;
+  }
+  .chopomatic-press-arrow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .chopomatic-press-arrow path {
+    fill: none;
+    stroke: #a52329;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(1px 2px 1px rgba(65, 14, 12, .18));
+  }
+  .chopomatic-press-arrow marker path { fill: #a52329; stroke: none; filter: none; }
+  @keyframes press-callout-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.13); }
+  }
   .chopomatic-loading {
     position: absolute;
     left: 50%;
@@ -946,7 +995,7 @@
     letter-spacing: -.025em;
     transform: rotate(-3.4deg) skewX(-4deg);
     transform-origin: left center;
-    text-shadow: .45px .45px 0 rgba(7, 83, 79, .16);
+    text-shadow: 0 1px 0 rgba(255, 248, 232, .9), 1px 2px 0 rgba(7, 83, 79, .22), 3px 4px 6px rgba(39, 37, 25, .13);
   }
   .chopomatic-ad-subhead::after {
     content: '';
@@ -968,6 +1017,7 @@
     line-height: 1.4;
     transform: rotate(-1.1deg) skewX(-2deg);
     transform-origin: left top;
+    text-shadow: .5px 1px 0 rgba(255, 248, 232, .85), 1px 2px 0 rgba(38, 59, 55, .12), 2px 3px 5px rgba(38, 30, 24, .12);
   }
   .chopomatic-ad-claims {
     display: flex;
@@ -984,7 +1034,7 @@
     font-weight: 700;
     line-height: 1.06;
     letter-spacing: .015em;
-    text-shadow: .5px .5px 0 rgba(125, 1, 8, .12);
+    text-shadow: 0 1px 0 rgba(255, 245, 225, .68), 1px 2px 0 rgba(125, 1, 8, .22), 3px 4px 5px rgba(60, 18, 16, .17);
   }
   .chopomatic-ad-claims li {
     width: max-content;
@@ -1009,7 +1059,7 @@
     line-height: 1.13;
     letter-spacing: .005em;
     text-align: center;
-    text-shadow: 1px 1px 0 rgba(92, 0, 0, .16);
+    text-shadow: 0 1px 0 rgba(255, 238, 220, .48), 1px 2px 0 rgba(92, 0, 0, .24), 3px 4px 5px rgba(65, 9, 10, .22);
     transform: rotate(-3deg) skewX(-4deg);
     transform-origin: left center;
   }
@@ -1035,6 +1085,7 @@
     letter-spacing: .035em;
     transform: rotate(-1.5deg) skewX(-5deg);
     transform-origin: left center;
+    text-shadow: 0 1px 0 rgba(255, 247, 230, .85), 1px 2px 0 rgba(7, 83, 79, .18), 2px 3px 4px rgba(40, 30, 20, .12);
   }
   .chopomatic-disclaimer span {
     display: block;
@@ -1180,6 +1231,17 @@
             <div class="chopomatic-stage" id="chopomatic-stage">
               <canvas id="chopomatic-canvas" aria-label="CHOP-O-MATIC machine, shown from a fixed angle."></canvas>
               <button class="chopomatic-hitbox" id="chopomatic-hitbox" type="button" aria-label="Press the CHOP-O-MATIC button" hidden></button>
+              <div class="chopomatic-press-layer" id="chopomatic-press-layer" aria-hidden="true" hidden>
+                <svg class="chopomatic-press-arrow" id="chopomatic-press-arrow" aria-hidden="true">
+                  <defs>
+                    <marker id="chopomatic-press-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#a52329" />
+                    </marker>
+                  </defs>
+                  <path id="chopomatic-press-arrow-path" marker-end="url(#chopomatic-press-arrowhead)" />
+                </svg>
+                <span class="chopomatic-press-label" id="chopomatic-press-label" data-i18n="adPress">PRESS</span>
+              </div>
               <div class="chopomatic-loading" id="chopomatic-loading">PREPARING THE MACHINE…</div>
             </div>
           </div>
@@ -1208,8 +1270,8 @@
 
   <script>
     const copy = {
-      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemeleri koyun, kolu çekin; bırakın Choppers sandviçinizi doğrasın, karıştırsın ve hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: 'Paralel bir evrenden Choppers tarihine eğlenceli bir gönderme.' },
-      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Feed it, pull the lever, and let it chop, mix and prepare your Choppers sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'A playful piece of Choppers history from a parallel universe.' }
+      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemeleri koyun, kolu çekin; bırakın Choppers sandviçinizi doğrasın, karıştırsın ve hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: 'Paralel bir evrenden Choppers tarihine eğlenceli bir gönderme.', adPress: 'BASIN' },
+      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Feed it, pull the lever, and let it chop, mix and prepare your Choppers sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'A playful piece of Choppers history from a parallel universe.', adPress: 'PRESS' }
     };
 
     const langButtons = document.querySelectorAll('[data-lang]');
@@ -1277,6 +1339,9 @@
     const canvas = document.getElementById('chopomatic-canvas');
     const loading = document.getElementById('chopomatic-loading');
     const buttonHitbox = document.getElementById('chopomatic-hitbox');
+    const pressCallout = document.getElementById('chopomatic-press-layer');
+    const pressCalloutLabel = document.getElementById('chopomatic-press-label');
+    const pressArrowPath = document.getElementById('chopomatic-press-arrow-path');
 
     let renderer;
     let scene;
@@ -1344,6 +1409,7 @@
         internalSpinAction.play();
       }
       buttonHitbox.disabled = true;
+      if (pressCallout) pressCallout.hidden = true;
       buttonHitbox.setAttribute('aria-label', 'CHOP-O-MATIC is processing');
     }
 
@@ -1978,7 +2044,7 @@
                 Math.abs(screenRight.z) * machineSize.z;
 
               packageExitWorld = packageStartWorld.clone()
-                .addScaledVector(towardViewer, targetHeight * 0.17)
+                .addScaledVector(towardViewer, targetHeight * 0.10)
                 .add(new THREE.Vector3(0, targetHeight * 0.015, 0));
 
               const fallAxis = new THREE.Vector3()
@@ -1997,8 +2063,8 @@
               );
 
               packageLandWorld = machineCenter.clone()
-                .addScaledVector(screenRight, projectedMachineWidth * 0.5 + packageDimensions.x * 0.40)
-                .addScaledVector(towardViewer, targetHeight * 0.12);
+                .addScaledVector(screenRight, projectedMachineWidth * 0.38 + packageDimensions.x * 0.12)
+                .addScaledVector(towardViewer, targetHeight * 0.045);
               packageLandWorld.y = machineBounds.min.y + projectedHalfHeight + 0.018;
 
               sandwichPackageGroup.scale.setScalar(0.88);
@@ -2072,8 +2138,30 @@
             return;
           }
           buttonHitbox.style.visibility = 'visible';
-          buttonHitbox.style.left = `${(projectedButtonPosition.x * 0.5 + 0.5) * canvas.clientWidth}px`;
-          buttonHitbox.style.top = `${(-projectedButtonPosition.y * 0.5 + 0.5) * canvas.clientHeight}px`;
+          const buttonX = (projectedButtonPosition.x * 0.5 + 0.5) * canvas.clientWidth;
+          const buttonY = (-projectedButtonPosition.y * 0.5 + 0.5) * canvas.clientHeight;
+          buttonHitbox.style.left = `${buttonX}px`;
+          buttonHitbox.style.top = `${buttonY}px`;
+
+          const showPressHint = machineState === 'idle' && !buttonHitbox.hidden;
+          if (pressCallout) pressCallout.hidden = !showPressHint;
+          if (showPressHint && pressCallout && pressCalloutLabel && pressArrowPath) {
+            const labelWidth = pressCalloutLabel.offsetWidth || 82;
+            const labelHeight = pressCalloutLabel.offsetHeight || 34;
+            const labelLeft = Math.max(8, Math.min(canvas.clientWidth - labelWidth - 8, buttonX - labelWidth - 18));
+            const labelTop = Math.max(8, Math.min(canvas.clientHeight - labelHeight - 8, buttonY - labelHeight - 34));
+            pressCalloutLabel.style.left = `${labelLeft}px`;
+            pressCalloutLabel.style.top = `${labelTop}px`;
+            const startX = labelLeft + labelWidth * 0.80;
+            const startY = labelTop + labelHeight * 0.74;
+            const endX = buttonX - 5;
+            const endY = buttonY - 4;
+            const control1X = startX + Math.max(12, (endX - startX) * 0.38);
+            const control1Y = startY + 18;
+            const control2X = endX - 22;
+            const control2Y = endY - 22;
+            pressArrowPath.setAttribute('d', `M ${startX} ${startY} C ${control1X} ${control1Y}, ${control2X} ${control2Y}, ${endX} ${endY}`);
+          }
         }
 
         function updateMachineAnimation(now) {
