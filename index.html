@@ -1376,6 +1376,201 @@
     .chopomatic-ad-invention { font-size: 12px; padding: 8px 8px 9px; }
   }
 
+
+
+  /* V61: rebuild the narrow-screen ad as a true vertical layout.
+     Copy is full-width and left-aligned; the mascot follows the copy, never overlays it. */
+  @media (max-width: 760px) {
+    .chopomatic-section {
+      width: 100%;
+      max-width: 100%;
+      padding: 22px 10px 34px;
+      overflow-x: clip;
+      overflow-y: visible;
+      box-sizing: border-box;
+    }
+    .chopomatic-poster {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-height: 0;
+      padding: 20px 16px 22px;
+      border: 7px solid #b44749;
+      border-radius: 17px;
+      overflow: visible;
+      box-shadow: inset 0 0 0 1px rgba(151, 27, 32, .22), 0 8px 22px rgba(94, 25, 28, .08);
+    }
+    .chopomatic-poster-head {
+      width: 100%;
+      margin: 0 0 8px;
+    }
+    .chopomatic-kicker {
+      max-width: 100%;
+      margin-left: 3px;
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-shadow: 0 1px 0 #f8edda, 1px 2px 0 #9bbeb0;
+    }
+    .chopomatic-title {
+      max-width: 100%;
+      font-size: clamp(29px, 8.2vw, 38px);
+      line-height: .96;
+      letter-spacing: -.045em;
+      text-shadow: 0 1px 0 #fff0db, 1px 2px 0 #db8b7d, 2px 3px 0 #b94b50;
+    }
+    .chopomatic-title span:first-child {
+      margin-left: 4px;
+      transform: rotate(-6deg) skewX(-6deg);
+    }
+    .chopomatic-title span:last-child {
+      white-space: normal;
+      transform: rotate(-1.4deg) skewX(-2deg);
+    }
+    .chopomatic-title::after {
+      width: min(78%, 350px);
+      height: 6px;
+      margin: 7px 0 0 3px;
+      transform: rotate(-2.4deg) skewX(-13deg);
+    }
+
+    /* Critical fix: the machine and advertisement copy become separate rows. */
+    .chopomatic-poster-body {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch;
+      gap: 0;
+      width: 100%;
+      min-height: 0;
+    }
+    .chopomatic-machine-column {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      justify-content: center;
+    }
+    .chopomatic-stage {
+      width: 100%;
+      max-width: 470px;
+      height: clamp(300px, 78vw, 390px);
+      margin: 0 auto;
+    }
+    .chopomatic-stage::before { width: 92%; left: 50%; top: 48%; }
+    .chopomatic-stage::after { width: 70%; bottom: 5%; height: 24px; }
+
+    .chopomatic-ad-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      padding: 12px 0 0;
+      overflow: visible;
+    }
+    .chopomatic-ad-copy-inner {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      transform: none;
+      box-sizing: border-box;
+    }
+    .chopomatic-ad-subhead {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 14px 0;
+      font-size: clamp(27px, 7.2vw, 36px);
+      line-height: 1.04;
+      transform: rotate(-2deg) skewX(-2deg);
+      text-shadow: 0 1px 0 #fff1dc, 1px 2px 0 #8ebcb0, 2px 3px 0 #5e9b8f;
+    }
+    .chopomatic-ad-subhead::after {
+      width: min(76%, 310px);
+      margin: 6px 0 0 5px;
+      border-bottom-color: #b44749;
+    }
+    .chopomatic-ad-description {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 14px 0;
+      font-size: clamp(14px, 3.8vw, 16px);
+      line-height: 1.42;
+      transform: rotate(-.5deg);
+      text-shadow: 0 1px 0 #fff1dc, 1px 2px 0 #a9c3b2;
+    }
+    .chopomatic-ad-claims {
+      align-items: flex-start;
+      margin: 0 0 14px 2px;
+      font-size: clamp(20px, 5.3vw, 24px);
+      line-height: 1.06;
+      text-shadow: 0 1px 0 #fff0dc, 1px 2px 0 #e6a39a, 2px 3px 0 #c76b68;
+    }
+    .chopomatic-ad-claims li:nth-child(1) { margin-left: 0; transform: rotate(-2deg) skewX(-4deg); }
+    .chopomatic-ad-claims li:nth-child(2) { margin-left: 12px; transform: rotate(1.4deg) skewX(-3deg); }
+    .chopomatic-ad-claims li:nth-child(3) { margin-left: 4px; transform: rotate(-1deg) skewX(-4deg); }
+    .chopomatic-ad-invention {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 2px 0 13px 0;
+      padding: 10px 15px 11px;
+      font-size: clamp(14px, 3.9vw, 17px);
+      line-height: 1.16;
+      transform: rotate(-1.6deg) skewX(-2deg);
+      text-shadow: 0 1px 0 #fff1dd, 1px 2px 0 #e6a096, 2px 3px 0 #c76d69;
+    }
+    .chopomatic-disclaimer {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 11px 13px 12px;
+      transform: rotate(.25deg);
+      border-width: 2.5px;
+    }
+    .chopomatic-disclaimer strong {
+      font-size: clamp(15px, 4vw, 18px);
+      text-shadow: 0 1px 0 #fff1dc, 1px 2px 0 #8ebcb0, 2px 3px 0 #5e9b8f;
+    }
+    .chopomatic-disclaimer span {
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.4;
+      text-shadow: 0 1px 0 #fff1dc, 1px 2px 0 #b3c9b9;
+    }
+
+    /* Mascot is placed after all copy, aligned to the right, without covering it. */
+    .chopomatic-mascot {
+      position: relative;
+      display: block;
+      width: min(43%, 215px);
+      max-width: 215px;
+      max-height: none;
+      height: auto;
+      right: auto;
+      top: auto;
+      bottom: auto;
+      margin: 12px 0 0 auto;
+      object-fit: contain;
+      object-position: bottom right;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .chopomatic-poster { padding: 17px 12px 19px; }
+    .chopomatic-stage { height: clamp(285px, 76vw, 330px); }
+    .chopomatic-title { font-size: clamp(27px, 8vw, 32px); }
+    .chopomatic-ad-subhead { font-size: clamp(25px, 7.1vw, 29px); }
+    .chopomatic-ad-description { font-size: 14px; }
+    .chopomatic-ad-claims { font-size: 20px; }
+    .chopomatic-ad-invention { font-size: 14px; padding: 9px 12px 10px; }
+    .chopomatic-mascot { width: min(46%, 175px); }
+  }
+
 </style>
 </head>
 <body>
