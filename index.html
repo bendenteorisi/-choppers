@@ -2326,6 +2326,16 @@
     .hero-visual { transform: translateY(-40px); }
   }
 
+  /* V82 — desktop-site mode on tablets/phones (typically a 980px layout viewport).
+     Extend the desktop hero downward while keeping the artwork anchored in place. */
+  @media (min-width: 761px) and (max-width: 1120px) {
+    .hero {
+      min-height: clamp(500px, calc(51vw + 80px), 650px);
+    }
+    .hero-copy { transform: translateY(-40px); }
+    .hero-visual { transform: translateY(-40px); }
+  }
+
 </style>
 </head>
 <body>
