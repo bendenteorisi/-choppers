@@ -2878,6 +2878,292 @@
     }
   }
 
+
+  /* V86 MOBILE: use the same poster composition as desktop, scaled to phone width.
+     This block is mobile-only; desktop artwork and all animation code remain untouched. */
+  @media screen and (max-width: 760px) {
+    .chopomatic-section {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      padding: 18px 8px 30px;
+      overflow-x: clip;
+    }
+
+    .chopomatic-poster {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: auto;
+      padding: 15px 12px 18px;
+      overflow: hidden;
+    }
+
+    /* Keep the desktop hierarchy: full-width title, then machine left / ad right. */
+    .chopomatic-poster-head {
+      width: 100%;
+      margin: 0 0 8px;
+    }
+
+    .chopomatic-kicker {
+      font-size: 9px;
+      letter-spacing: .17em;
+      margin: 0 0 6px 3px;
+    }
+
+    .chopomatic-title {
+      font-size: clamp(27px, 7.6vw, 35px);
+      line-height: .94;
+      letter-spacing: -.05em;
+    }
+
+    .chopomatic-title span:last-child {
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    .chopomatic-title::after {
+      width: 70%;
+      height: 5px;
+      margin-top: 6px;
+    }
+
+    .chopomatic-poster-body {
+      display: grid !important;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr) !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+    }
+
+    .chopomatic-machine-column {
+      display: flex !important;
+      align-items: center;
+      justify-content: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 0;
+    }
+
+    /* Keep the live 3D canvas in its own left-side lane for the falling package. */
+    .chopomatic-stage {
+      display: block;
+      width: 100% !important;
+      max-width: none !important;
+      height: clamp(275px, 76vw, 320px) !important;
+      margin: 0 !important;
+      flex: 0 0 auto;
+    }
+
+    .chopomatic-ad-copy {
+      position: relative;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch;
+      box-sizing: border-box;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      height: auto;
+      margin: 0 !important;
+      padding: 5px 0 0 !important;
+      overflow: visible !important;
+    }
+
+    .chopomatic-ad-copy-inner {
+      position: relative;
+      display: block !important;
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0;
+      margin: 0 !important;
+      padding: 0;
+      left: auto !important;
+      transform: none !important;
+    }
+
+    .chopomatic-ad-subhead {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 9px !important;
+      font-size: clamp(16px, 4.5vw, 19px) !important;
+      line-height: 1.05;
+      transform: rotate(-1.5deg) skewX(-2deg);
+    }
+
+    .chopomatic-ad-subhead::after {
+      width: 76%;
+      height: 3px;
+      margin: 4px 0 0 2px;
+    }
+
+    .chopomatic-ad-description {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 9px !important;
+      font-size: clamp(10px, 2.85vw, 12px) !important;
+      line-height: 1.34;
+      transform: rotate(-.35deg);
+      overflow-wrap: break-word;
+    }
+
+    .chopomatic-ad-claims {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      width: 100%;
+      margin: 0 0 9px !important;
+      padding: 0;
+      gap: 1px;
+      font-size: clamp(14px, 4vw, 17px) !important;
+      line-height: 1.05;
+    }
+
+    .chopomatic-ad-claims li {
+      max-width: 100%;
+      width: max-content;
+    }
+
+    .chopomatic-ad-claims li:nth-child(1) {
+      align-self: flex-start !important;
+      margin: 0 !important;
+      transform: rotate(-2deg) skewX(-4deg);
+    }
+
+    .chopomatic-ad-claims li:nth-child(2) {
+      align-self: flex-end !important;
+      margin: 0 2px 0 0 !important;
+      padding: 0 !important;
+      transform: translate(-3px, -1px) rotate(1.5deg) skewX(-3deg);
+    }
+
+    .chopomatic-ad-claims li:nth-child(3) {
+      align-self: flex-start !important;
+      margin: 0 0 0 5px !important;
+      transform: translate(1px, 1px) rotate(-1.2deg) skewX(-4deg);
+    }
+
+    .chopomatic-ad-claims::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    .chopomatic-ad-invention {
+      display: block !important;
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 2px 0 9px !important;
+      padding: 8px 7px 9px !important;
+      font-size: clamp(10px, 2.75vw, 12px) !important;
+      line-height: 1.15;
+      white-space: normal;
+      overflow-wrap: break-word;
+      transform: rotate(-1deg) skewX(-2deg);
+    }
+
+    .chopomatic-disclaimer {
+      display: block !important;
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 8px 8px 9px !important;
+      border-width: 1.5px !important;
+      border-radius: 8px 10px 8px 10px;
+      transform: rotate(.2deg);
+    }
+
+    .chopomatic-disclaimer strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: clamp(10px, 2.8vw, 12px) !important;
+      line-height: 1.08;
+    }
+
+    .chopomatic-disclaimer span {
+      display: block;
+      font-size: clamp(9px, 2.35vw, 10px) !important;
+      line-height: 1.3;
+    }
+
+    /* Mascot and 5¢ badge stay together at the lower-right of the copy column. */
+    .chopomatic-mascot-wrap {
+      position: relative !important;
+      inset: auto !important;
+      display: block !important;
+      flex: 0 0 auto;
+      width: min(55%, 105px) !important;
+      max-width: 105px !important;
+      max-height: none !important;
+      height: auto !important;
+      margin: 8px 0 10px auto !important;
+      pointer-events: none;
+    }
+
+    .chopomatic-mascot-wrap .chopomatic-mascot {
+      position: relative !important;
+      inset: auto !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      height: auto !important;
+      margin: 0 !important;
+      object-fit: contain;
+      object-position: bottom right;
+      transform: none !important;
+    }
+
+    .chopomatic-price-burst {
+      width: 132% !important;
+      left: -15% !important;
+      bottom: -16% !important;
+      transform: rotate(-8deg);
+    }
+  }
+
+  @media screen and (max-width: 390px) {
+    .chopomatic-poster {
+      padding: 13px 10px 15px;
+    }
+    .chopomatic-poster-body {
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
+      gap: 6px !important;
+    }
+    .chopomatic-stage {
+      height: clamp(255px, 72vw, 285px) !important;
+    }
+    .chopomatic-ad-subhead {
+      font-size: clamp(15px, 4.3vw, 17px) !important;
+    }
+    .chopomatic-ad-description {
+      font-size: 9.5px !important;
+    }
+    .chopomatic-ad-claims {
+      font-size: 14px !important;
+    }
+    .chopomatic-ad-invention {
+      font-size: 9.5px !important;
+      padding: 7px 6px 8px !important;
+    }
+    .chopomatic-disclaimer strong {
+      font-size: 9.5px !important;
+    }
+    .chopomatic-disclaimer span {
+      font-size: 8.5px !important;
+    }
+    .chopomatic-mascot-wrap {
+      width: min(54%, 92px) !important;
+    }
+  }
+
 </style>
 </head>
 <body>
