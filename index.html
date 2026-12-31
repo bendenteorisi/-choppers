@@ -1931,6 +1931,39 @@
     }
   }
 
+
+
+  /* V69 desktop only: restrained aged-magazine paper, clipped to the poster's inner face. */
+  @media (min-width: 761px) {
+    .chopomatic-poster {
+      isolation: isolate;
+    }
+    .chopomatic-poster::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      inset: 6px;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: .42;
+      background-color: rgba(211, 187, 150, .12);
+      background-image:
+        radial-gradient(ellipse at 14% 17%, rgba(145, 111, 72, .075) 0%, transparent 28%),
+        radial-gradient(ellipse at 83% 76%, rgba(154, 118, 77, .06) 0%, transparent 31%),
+        radial-gradient(circle, rgba(104, 78, 49, .18) .5px, transparent .85px),
+        radial-gradient(circle, rgba(255, 255, 255, .48) .55px, transparent .95px),
+        repeating-linear-gradient(0deg, rgba(132, 101, 66, .025) 0 1px, transparent 1px 5px);
+      background-size: 100% 100%, 100% 100%, 7px 7px, 11px 11px, 100% 5px;
+      background-position: center, center, 0 0, 3px 2px, center;
+      mix-blend-mode: multiply;
+    }
+    .chopomatic-poster-head,
+    .chopomatic-poster-body {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
 </style>
 </head>
 <body>
