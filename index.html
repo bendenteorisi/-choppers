@@ -1150,6 +1150,110 @@
     #chopomatic-canvas { cursor: default; }
   }
 
+
+
+  /* V59 refinements: keep localized copy inside its own column and strengthen the ad frame. */
+  .chopomatic-poster {
+    border-width: 4px;
+    border-color: #c47f78;
+    box-shadow: inset 0 0 0 1px rgba(201,133,126,.22), 0 9px 26px rgba(80,48,35,.055);
+  }
+  .chopomatic-ad-subhead {
+    max-width: 94%;
+    margin-left: 8px;
+    transform: rotate(-3deg) skewX(-5deg);
+  }
+  .chopomatic-ad-description {
+    max-width: 90%;
+    margin-left: 15px;
+    transform: rotate(-.8deg) skewX(-2deg);
+  }
+  .chopomatic-ad-claims li:nth-child(1) { margin-left: 3px; transform: rotate(-3deg) skewX(-6deg); }
+  .chopomatic-ad-claims li:nth-child(2) { margin-left: 19px; transform: rotate(2.2deg) skewX(-4deg); }
+  .chopomatic-ad-claims li:nth-child(3) { margin-left: 9px; transform: rotate(-1.8deg) skewX(-6deg); }
+  .chopomatic-ad-invention {
+    margin-left: 12px;
+    transform: rotate(-2.6deg) skewX(-5deg);
+  }
+  .chopomatic-disclaimer {
+    width: min(100%, 490px);
+    margin-left: 8px;
+    border-width: 2px;
+    transform: rotate(.7deg);
+  }
+  .chopomatic-disclaimer span {
+    line-height: 1.35;
+  }
+  @media (max-width: 760px) {
+    .chopomatic-poster {
+      border-width: 4px;
+    }
+    /* Reserve a real text column so longer Turkish copy never runs under the mascot. */
+    .chopomatic-ad-copy {
+      padding: 8px 0 225px;
+    }
+    .chopomatic-ad-copy-inner {
+      width: 69%;
+      max-width: none;
+    }
+    .chopomatic-ad-subhead {
+      max-width: 100%;
+      margin: 0 0 13px 4px;
+      font-size: clamp(23px, 6.1vw, 34px);
+      line-height: 1.05;
+      transform: rotate(-2.6deg) skewX(-4deg);
+    }
+    .chopomatic-ad-description {
+      max-width: 100%;
+      margin: 0 0 14px 8px;
+      font-size: clamp(13px, 2.25vw, 15px);
+      line-height: 1.42;
+      transform: rotate(-.8deg) skewX(-1.5deg);
+    }
+    .chopomatic-ad-claims {
+      margin: 0 0 15px 3px;
+      font-size: clamp(18px, 4.3vw, 23px);
+      line-height: 1.08;
+    }
+    .chopomatic-ad-claims li:nth-child(1) { margin-left: 0; transform: rotate(-2.8deg) skewX(-5deg); }
+    .chopomatic-ad-claims li:nth-child(2) { margin-left: 10px; transform: rotate(1.8deg) skewX(-4deg); }
+    .chopomatic-ad-claims li:nth-child(3) { margin-left: 5px; transform: rotate(-1.3deg) skewX(-5deg); }
+    .chopomatic-ad-invention {
+      display: block;
+      width: max-content;
+      max-width: calc(100% - 4px);
+      margin: 2px 0 15px 7px;
+      padding: 10px 12px 11px;
+      font-size: clamp(13px, 3.4vw, 16px);
+      line-height: 1.14;
+      transform: rotate(-2.2deg) skewX(-4deg);
+    }
+    .chopomatic-disclaimer {
+      width: 100%;
+      margin: 8px 0 0 3px;
+      padding: 10px 11px 11px;
+      border-width: 2px;
+      transform: rotate(.5deg);
+    }
+    .chopomatic-disclaimer strong { font-size: clamp(14px, 3.8vw, 17px); }
+    .chopomatic-disclaimer span { font-size: clamp(11px, 2.9vw, 13px); line-height: 1.35; }
+    .chopomatic-mascot {
+      width: min(30%, 205px);
+      max-width: 205px;
+      right: -1px;
+      bottom: -2px;
+      object-position: bottom right;
+    }
+  }
+  @media (max-width: 390px) {
+    .chopomatic-poster { padding-left: 10px; padding-right: 10px; }
+    .chopomatic-ad-copy { padding-bottom: 190px; }
+    .chopomatic-ad-copy-inner { width: 68%; }
+    .chopomatic-mascot { width: min(29%, 150px); right: -1px; }
+    .chopomatic-ad-description { font-size: 12px; }
+    .chopomatic-ad-claims { font-size: 18px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1270,8 +1374,8 @@
 
   <script>
     const copy = {
-      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemeleri koyun, kolu çekin; bırakın Choppers sandviçinizi doğrasın, karıştırsın ve hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: 'Paralel bir evrenden Choppers tarihine eğlenceli bir gönderme.', adPress: 'BASIN' },
-      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Feed it, pull the lever, and let it chop, mix and prepare your Choppers sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'A playful piece of Choppers history from a parallel universe.', adPress: 'PRESS' }
+      tr: { menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemelerinizi yerleştirin, düğmeye basın; Chop-O-Matic doğrasın, karıştırsın ve sandviçinizi hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: "Alternatif bir evrende, Choppers markasının 1957'de New York'ta icat ettiği makinenin reklamı!", adPress: 'BASIN' },
+      en: { menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Load your ingredients, press the button, and let the Chop-O-Matic chop, mix and prepare your sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'An advertisement for a machine invented by Choppers in New York in 1957 — in an alternate universe!', adPress: 'PRESS' }
     };
 
     const langButtons = document.querySelectorAll('[data-lang]');
