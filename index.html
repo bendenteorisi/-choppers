@@ -2139,6 +2139,30 @@
     .chopomatic-price-burst { width: 142.8%; left: -21.4%; bottom: -27%; }
   }
 
+
+  /* V74 DESKTOP ONLY: give the long ad line a more expressive 1950s print-ad voice. */
+  @media (min-width: 761px) {
+    .chopomatic-ad-description {
+      max-width: 92%;
+      margin-left: 5px;
+      color: #173f3a;
+      font-family: 'Bree Serif', Georgia, serif;
+      font-size: clamp(16px, 1.22vw, 20px);
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: .012em;
+      line-height: 1.42;
+      transform: rotate(-1.7deg) skewX(-3deg);
+      transform-origin: left top;
+      text-shadow: 0 1px 0 #fff1dc, 1px 2px 0 #b8cfc0, 2px 3px 4px rgba(29, 48, 39, .16);
+    }
+
+    /* Lower the 5¢ badge slightly without changing its size or horizontal alignment. */
+    .chopomatic-price-burst {
+      bottom: -24%;
+    }
+  }
+
 </style>
 </head>
 <body>
