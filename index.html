@@ -3186,8 +3186,8 @@
       display: block !important;
       flex: 0 0 auto !important;
       position: relative !important;
-      width: 1120px !important;
-      min-width: 1120px !important;
+      width: 900px !important;
+      min-width: 900px !important;
       max-width: none !important;
       height: auto !important;
       min-height: 0 !important;
@@ -3196,7 +3196,7 @@
       border: 2px solid #c9857e !important;
       border-radius: 19px !important;
       overflow: visible !important;
-      zoom: var(--chopomatic-mobile-zoom, .33);
+      zoom: var(--chopomatic-mobile-zoom, .41);
       background:
         linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px top 22px / 34px 2px no-repeat,
         linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px top 22px / 2px 34px no-repeat,
@@ -4677,7 +4677,7 @@
   const updatePosterScale = () => {
     if (window.matchMedia('(max-width: 760px)').matches) {
       const availableWidth = Math.max(280, window.innerWidth - 24);
-      const scale = Math.min(0.68, availableWidth / 1120);
+      const scale = Math.min(0.82, availableWidth / 900);
       poster.style.setProperty('--chopomatic-mobile-zoom', String(scale));
       poster.style.zoom = String(scale);
     } else {
