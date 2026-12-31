@@ -2291,6 +2291,28 @@
     }
   }
 
+
+
+  /* V78: make the mobile claim stagger visibly intentional; remove the old underline everywhere. */
+  .chopomatic-ad-claims::after {
+    content: none !important;
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    .chopomatic-ad-claims li:nth-child(2) {
+      align-self: stretch;
+      width: 100%;
+      box-sizing: border-box;
+      margin-left: 0;
+      padding-right: clamp(48px, 7vw, 70px);
+      text-align: right;
+      transform: translate(-28px, -12px) rotate(1.4deg) skewX(-3deg) !important;
+    }
+    .chopomatic-ad-claims li:nth-child(3) {
+      margin-left: clamp(34px, 6vw, 48px);
+      transform: translate(22px, 12px) rotate(-1deg) skewX(-4deg) !important;
+    }
+  }
 </style>
 </head>
 <body>
