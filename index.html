@@ -1864,7 +1864,9 @@
       text-shadow: 0 1px 0 #fff1df, 1px 2px 0 #e6b2a5, 2px 3px 0 #d18d82, 3px 4px 5px rgba(72, 20, 20, .11);
     }
     .chopomatic-ad-invention {
-      text-shadow: 0 1px 0 rgba(255, 245, 226, .9), 1px 2px 0 #e7aaa0, 2px 3px 4px rgba(68, 10, 12, .13);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .82),
+                   1px 2px 0 rgba(0, 0, 0, .72),
+                   2px 3px 3px rgba(0, 0, 0, .42);
     }
     .chopomatic-disclaimer strong {
       text-shadow: 0 1px 0 #fff2df, 1px 2px 0 #b8d1c4, 2px 3px 0 #91b5a6;
@@ -4334,10 +4336,12 @@
                     clone.map.colorSpace = THREE.SRGBColorSpace;
                     clone.map.needsUpdate = true;
                   }
-                  clone.color.set('#ffffff');
+                  // Keep the paper from washing out under the bright studio lights;
+                  // the warmer diffuse tone and softer reflections make the printed branding read clearly.
+                  clone.color.set('#cdb99a');
                   clone.metalness = 0;
-                  clone.roughness = 0.88;
-                  clone.envMapIntensity = 0.65;
+                  clone.roughness = 0.97;
+                  clone.envMapIntensity = 0.14;
                   clone.needsUpdate = true;
                   return clone;
                 };
