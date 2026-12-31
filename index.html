@@ -1566,7 +1566,7 @@
     .chopomatic-title { font-size: clamp(27px, 8vw, 32px); }
     .chopomatic-ad-subhead { font-size: clamp(25px, 7.1vw, 29px); }
     .chopomatic-ad-description { font-size: 14px; }
-    .chopomatic-ad-claims { font-size: 20px; }
+    .chopomatic-ad-claims { font-size: 22px; }
     .chopomatic-ad-invention { font-size: 14px; padding: 9px 12px 10px; }
     .chopomatic-mascot { width: min(46%, 175px); }
   }
@@ -1716,16 +1716,36 @@
       text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #d4dfc9;
     }
     .chopomatic-ad-claims {
-      align-items: flex-start;
+      align-items: stretch;
       width: 100%;
       margin: 0 0 14px 0;
-      font-size: clamp(20px, 5.3vw, 25px);
-      line-height: 1.08;
+      font-size: clamp(22px, 5.8vw, 28px);
+      line-height: 1.04;
       text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #edc3b5, 2px 3px 0 #dfaa9c;
     }
-    .chopomatic-ad-claims li:nth-child(1) { margin-left: 0; transform: rotate(-2deg) skewX(-4deg); }
-    .chopomatic-ad-claims li:nth-child(2) { margin-left: 13px; transform: rotate(1.4deg) skewX(-3deg); }
-    .chopomatic-ad-claims li:nth-child(3) { margin-left: 5px; transform: rotate(-1deg) skewX(-4deg); }
+    .chopomatic-ad-claims li:nth-child(1) {
+      align-self: flex-start;
+      width: max-content;
+      margin-left: 0;
+      text-align: left;
+      transform: rotate(-2deg) skewX(-4deg);
+    }
+    .chopomatic-ad-claims li:nth-child(2) {
+      align-self: stretch;
+      width: 100%;
+      box-sizing: border-box;
+      margin-left: 0;
+      padding-right: 12px;
+      text-align: right;
+      transform: rotate(1.4deg) skewX(-3deg);
+    }
+    .chopomatic-ad-claims li:nth-child(3) {
+      align-self: flex-start;
+      width: max-content;
+      margin-left: 0;
+      text-align: left;
+      transform: rotate(-1deg) skewX(-4deg);
+    }
     .chopomatic-ad-invention {
       display: block;
       box-sizing: border-box;
@@ -2194,12 +2214,16 @@
     /* Treat CHOPS / MIXES / PREPARES as one intentional diagonal ad lockup. */
     .chopomatic-ad-claims {
       position: relative;
-      width: max-content;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: min(100%, 470px);
       max-width: 100%;
-      margin: 2px 0 23px 10px;
-      padding: 2px 20px 9px 4px;
-      gap: 0;
-      line-height: .99;
+      margin: 2px 0 23px 0;
+      padding: 2px 10px 9px 4px;
+      gap: 1px;
+      font-size: clamp(23px, 2.15vw, 34px);
+      line-height: 1.02;
       transform: rotate(-1deg);
       transform-origin: left top;
     }
@@ -2209,15 +2233,24 @@
       transform-origin: left center;
     }
     .chopomatic-ad-claims li:nth-child(1) {
+      align-self: flex-start;
       margin-left: 0;
+      text-align: left;
       transform: rotate(-4deg) skewX(-7deg);
     }
     .chopomatic-ad-claims li:nth-child(2) {
-      margin-left: 26px;
+      align-self: stretch;
+      width: 100%;
+      box-sizing: border-box;
+      margin-left: 0;
+      padding-right: 10px;
+      text-align: right;
       transform: rotate(2.2deg) skewX(-5deg);
     }
     .chopomatic-ad-claims li:nth-child(3) {
-      margin-left: 11px;
+      align-self: flex-start;
+      margin-left: 0;
+      text-align: left;
       transform: rotate(-1.6deg) skewX(-6deg);
     }
     .chopomatic-ad-claims::after {
