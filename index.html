@@ -2093,11 +2093,11 @@
     position: absolute;
     z-index: 5;
     display: block;
-    width: 72%;
+    width: 100.8%; /* +40% */
     max-width: none;
     height: auto;
-    left: 13%;
-    bottom: -6%;
+    left: -1.4%; /* keep the same visual center */
+    bottom: -18%; /* lower the badge */
     transform: rotate(-7deg);
     filter: drop-shadow(0 4px 3px rgba(31, 35, 38, .20));
     pointer-events: none;
@@ -2128,15 +2128,15 @@
     }
     /* The star sits across the mascot's lower apron edge, hiding the flat cut. */
     .chopomatic-price-burst {
-      width: 98%;
-      left: 1%;
-      bottom: -7%;
+      width: 137.2%; /* +40% on mobile */
+      left: -18.6%; /* centered on the mascot, not pushed to the edge */
+      bottom: -24%; /* lower across the apron hem */
       transform: rotate(-8deg);
     }
   }
   @media (max-width: 390px) {
     .chopomatic-mascot-wrap { width: min(43%, 165px); }
-    .chopomatic-price-burst { width: 102%; left: -1%; bottom: -7%; }
+    .chopomatic-price-burst { width: 142.8%; left: -21.4%; bottom: -27%; }
   }
 
 </style>
