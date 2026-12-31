@@ -2268,6 +2268,29 @@
     }
   }
 
+
+
+  /* V77 MOBILE ONLY: fine-tune the three feature words; leave the rest of the ad untouched. */
+  @media (max-width: 760px) {
+    .chopomatic-ad-claims li:nth-child(2) {
+      align-self: stretch;
+      width: 100%;
+      box-sizing: border-box;
+      margin-left: 0;
+      padding-right: clamp(48px, 7vw, 70px);
+      text-align: right;
+      transform: translateY(-6px) rotate(1.4deg) skewX(-3deg);
+    }
+    .chopomatic-ad-claims li:nth-child(3) {
+      margin-left: clamp(28px, 5vw, 38px);
+      transform: translateY(6px) rotate(-1deg) skewX(-4deg);
+    }
+    .chopomatic-ad-claims::after {
+      content: none !important;
+      display: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
