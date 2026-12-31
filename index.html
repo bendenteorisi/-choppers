@@ -2163,6 +2163,78 @@
     }
   }
 
+
+  /* V75 DESKTOP ONLY: CSS sunburst + vintage double-frame/corner ornaments.
+     Keep all new styling behind the live poster content; no extra image assets. */
+  @media (min-width: 761px) {
+    .chopomatic-poster {
+      /* Warm, restrained radial rays in the paper itself. */
+      background:
+        /* Small L-shaped corner registration marks, kept inside the frame. */
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px top 22px / 34px 2px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px top 22px / 2px 34px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) right 23px top 22px / 34px 2px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) right 23px top 22px / 2px 34px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px bottom 22px / 34px 2px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) left 23px bottom 22px / 2px 34px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) right 23px bottom 22px / 34px 2px no-repeat,
+        linear-gradient(rgba(151, 35, 39, .62) 0 0) right 23px bottom 22px / 2px 34px no-repeat,
+        /* Fade the rays toward the frame so the copy stays easy to read. */
+        radial-gradient(ellipse at 50% 49%, transparent 0 22%, rgba(247, 237, 220, .26) 78%, rgba(247, 237, 220, .48) 100%) center / 100% 100% no-repeat,
+        /* 1950s sunburst rays, centered behind the machine/copy area. */
+        repeating-conic-gradient(from -11deg at 49% 50%, rgba(174, 67, 57, .105) 0deg 7deg, transparent 7deg 17deg) center / 100% 100% no-repeat,
+        rgba(247, 237, 220, .30);
+      box-shadow:
+        inset 0 0 0 2px rgba(151, 27, 32, .42),
+        inset 0 0 0 8px rgba(255, 246, 228, .62),
+        inset 0 0 0 10px rgba(151, 27, 32, .22),
+        0 10px 26px rgba(80, 28, 26, .075);
+    }
+
+    /* Treat CHOPS / MIXES / PREPARES as one intentional diagonal ad lockup. */
+    .chopomatic-ad-claims {
+      position: relative;
+      width: max-content;
+      max-width: 100%;
+      margin: 2px 0 23px 10px;
+      padding: 2px 20px 9px 4px;
+      gap: 0;
+      line-height: .99;
+      transform: rotate(-1deg);
+      transform-origin: left top;
+    }
+    .chopomatic-ad-claims li {
+      width: max-content;
+      max-width: 100%;
+      transform-origin: left center;
+    }
+    .chopomatic-ad-claims li:nth-child(1) {
+      margin-left: 0;
+      transform: rotate(-4deg) skewX(-7deg);
+    }
+    .chopomatic-ad-claims li:nth-child(2) {
+      margin-left: 26px;
+      transform: rotate(2.2deg) skewX(-5deg);
+    }
+    .chopomatic-ad-claims li:nth-child(3) {
+      margin-left: 11px;
+      transform: rotate(-1.6deg) skewX(-6deg);
+    }
+    .chopomatic-ad-claims::after {
+      content: '';
+      position: absolute;
+      left: 13px;
+      bottom: 0;
+      width: 76%;
+      height: 3px;
+      border-radius: 50%;
+      background: #a52329;
+      opacity: .72;
+      transform: rotate(-3deg) skewX(-18deg);
+      transform-origin: left center;
+    }
+  }
+
 </style>
 </head>
 <body>
