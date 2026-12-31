@@ -1916,6 +1916,21 @@
     }
   }
 
+
+
+  /* V68: remove the unwanted navy machine frame; improve ribbon-copy contrast. */
+  @media (min-width: 761px) {
+    .chopomatic-machine-column::before {
+      display: none !important;
+      content: none !important;
+    }
+    .chopomatic-ad-invention {
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .82),
+                   1px 2px 0 rgba(0, 0, 0, .72),
+                   2px 3px 3px rgba(0, 0, 0, .42);
+    }
+  }
+
 </style>
 </head>
 <body>
