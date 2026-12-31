@@ -169,7 +169,7 @@
     isolation: isolate;
     width: 100%;
     max-width: 1920px;
-    min-height: clamp(500px, 51vw, 790px);
+    min-height: clamp(560px, 56vw, 850px);
     margin: 0 auto;
     padding: 28px clamp(8px, 3.2vw, 52px) 34px;
     display: grid;
@@ -485,9 +485,9 @@
     .hero {
       /* Keep two columns on phones too. Height follows the artwork, not the full viewport. */
       height: auto;
-      min-height: calc(clamp(380px, 88vw, 500px) + 64px);
+      min-height: clamp(380px, 88vw, 500px);
       grid-template-columns: minmax(0, 46%) minmax(0, 54%);
-      padding: 8px 7px 76px;
+      padding: 8px 7px 12px;
       align-items: center;
     }
     .hero-copy {
@@ -537,7 +537,7 @@
     .language-switch { font-size: 9px; gap: 2px; }
     .menu-toggle { width: 18px; }
     .hero {
-      min-height: 424px;
+      min-height: 360px;
       grid-template-columns: minmax(0, 46%) minmax(0, 54%);
       padding-inline: 5px;
       align-items: center;
@@ -2313,6 +2313,19 @@
       transform: translate(22px, 12px) rotate(-1deg) skewX(-4deg) !important;
     }
   }
+
+
+  /* V81 — desktop hero breathes downward without shifting the approved artwork. */
+  @media (min-width: 1121px) {
+    .hero {
+      min-height: clamp(640px, calc(56vw + 80px), 930px);
+    }
+    /* The taller grid would vertically recenter its children; offset that shift
+       so the existing logo/copy and sandwich image stay at their current positions. */
+    .hero-copy { transform: translateY(-42px); }
+    .hero-visual { transform: translateY(-40px); }
+  }
+
 </style>
 </head>
 <body>
@@ -2895,7 +2908,7 @@
               const decalBasis = new THREE.Matrix4().makeBasis(tangentRight, tangentUp, surfaceNormal);
               const decalOrientation = new THREE.Euler().setFromRotationMatrix(decalBasis);
               const decalPosition = surfaceHit.point.clone().addScaledVector(surfaceNormal, 0.0025);
-              const decalSize = new THREE.Vector3(0.376, 0.376, 0.055);
+              const decalSize = new THREE.Vector3(0.235, 0.235, 0.055);
 
               const decalGeometry = new DecalGeometry(frontPanel, decalPosition, decalOrientation, decalSize);
               // DecalGeometry returns world-space vertices. Convert them into modelRoot-local space
@@ -3100,7 +3113,7 @@
             // It stays hidden during idle/processing, appears inside the chamber after
             // the ingredients disappear, then exits and lands beside the machine.
             const loadSandwichPackage = async () => {
-              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=54');
+              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=53');
               const bagAsset = bagGltf.scene;
               bagAsset.updateMatrixWorld(true);
 
@@ -3147,9 +3160,6 @@
                   clone.side = THREE.DoubleSide;
                   if (clone.map) {
                     clone.map.colorSpace = THREE.SRGBColorSpace;
-                    clone.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-                    clone.map.magFilter = THREE.LinearFilter;
-                    clone.map.minFilter = THREE.LinearMipmapLinearFilter;
                     clone.map.needsUpdate = true;
                   }
                   clone.color.set('#ffffff');
