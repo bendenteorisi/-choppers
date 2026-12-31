@@ -3446,6 +3446,58 @@
     }
   }
 
+
+
+  /* V88 — mobile-only Chop-O-Matic refinements.
+     Keep the approved hero, desktop poster, and all animation/3D scripts unchanged. */
+  @media screen and (max-width: 760px) {
+    /* Give the poster a little more vertical presence without widening or cropping it. */
+    .chopomatic-poster-body,
+    .chopomatic-ad-copy {
+      min-height: 560px !important;
+    }
+
+    /* Nudge the complete text groups left while leaving the mascot and machine in place. */
+    .chopomatic-poster-head {
+      left: -9px !important;
+    }
+    .chopomatic-ad-copy-inner {
+      left: -15px !important;
+    }
+
+    /* Match the approved desktop print palette exactly. */
+    .chopomatic-kicker {
+      color: var(--teal) !important;
+      font-weight: 700 !important;
+    }
+    .chopomatic-title {
+      color: #971b20 !important;
+    }
+    .chopomatic-ad-subhead {
+      color: #07534f !important;
+    }
+    .chopomatic-ad-description {
+      color: #263b37 !important;
+      font-weight: 600 !important;
+    }
+    .chopomatic-ad-claims {
+      color: #9b2428 !important;
+      font-weight: 700 !important;
+    }
+    .chopomatic-ad-invention {
+      color: #fff4e6 !important;
+      font-weight: 700 !important;
+    }
+    .chopomatic-disclaimer strong {
+      color: #07534f !important;
+      font-weight: 700 !important;
+    }
+    .chopomatic-disclaimer span {
+      color: #263b37 !important;
+      font-weight: 600 !important;
+    }
+  }
+
 </style>
 </head>
 <body>
