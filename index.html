@@ -1804,13 +1804,17 @@
 
 
 
-  /* V65 DESKTOP ONLY: anchor the ad copy further left, leaving a stable lane before the mascot.
-     Mobile rules remain untouched and continue to be handled by the existing max-width media queries. */
+  /* V66 DESKTOP ONLY: modest left alignment without clipping; mobile layout is untouched. */
   @media (min-width: 761px) {
+    /* The copy wrapper used overflow:hidden while its child was shifted left.
+       Keep overflow visible so the first letters and decorative strokes are never cropped. */
+    .chopomatic-ad-copy {
+      overflow: visible;
+    }
     .chopomatic-ad-copy-inner {
       width: 64%;
       max-width: 520px;
-      margin-left: -28px;
+      margin-left: -12px;
       margin-right: auto;
       align-self: flex-start;
     }
@@ -1824,6 +1828,29 @@
     .chopomatic-mascot {
       width: 43%;
       right: -1%;
+    }
+
+    /* Keep the dimensional print effect, but use pale ink highlights instead of dark shadows. */
+    .chopomatic-title {
+      text-shadow: 0 1px 0 #fff1df, 1px 2px 0 #e1aaa0, 2px 3px 0 #ca8179, 3px 4px 5px rgba(65, 15, 15, .12);
+    }
+    .chopomatic-ad-subhead {
+      text-shadow: 0 1px 0 #fff2df, 1px 2px 0 #b8d1c4, 2px 3px 0 #91b5a6, 3px 4px 5px rgba(19, 58, 52, .10);
+    }
+    .chopomatic-ad-description {
+      text-shadow: 0 .5px 0 #fff3e2, 1px 1px 0 rgba(193, 211, 190, .72), 1px 2px 3px rgba(34, 45, 37, .08);
+    }
+    .chopomatic-ad-claims {
+      text-shadow: 0 1px 0 #fff1df, 1px 2px 0 #e6b2a5, 2px 3px 0 #d18d82, 3px 4px 5px rgba(72, 20, 20, .11);
+    }
+    .chopomatic-ad-invention {
+      text-shadow: 0 1px 0 rgba(255, 245, 226, .9), 1px 2px 0 #e7aaa0, 2px 3px 4px rgba(68, 10, 12, .13);
+    }
+    .chopomatic-disclaimer strong {
+      text-shadow: 0 1px 0 #fff2df, 1px 2px 0 #b8d1c4, 2px 3px 0 #91b5a6;
+    }
+    .chopomatic-disclaimer span {
+      text-shadow: 0 .5px 0 #fff2df, 1px 1px 0 rgba(193, 211, 190, .42);
     }
   }
 
