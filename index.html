@@ -1854,6 +1854,68 @@
     }
   }
 
+
+
+  /* V67: desktop-only visual refinements requested after V66 approval.
+     Mobile rules, hero layout and all 3D/animation scripts remain untouched. */
+  @media (min-width: 761px) {
+    /* Brand-navy frame around the machine scene; does not clip the canvas or package animation. */
+    .chopomatic-machine-column {
+      position: relative;
+      isolation: isolate;
+    }
+    .chopomatic-machine-column::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      left: 4.5%;
+      top: 8%;
+      width: 91%;
+      height: 84%;
+      border: 2.5px solid #06415c;
+      border-radius: 24px;
+      background: rgba(6, 65, 92, .018);
+      box-shadow: inset 0 0 0 1px rgba(6, 65, 92, .10), 0 6px 18px rgba(6, 65, 92, .075);
+      transform: rotate(-.5deg);
+      pointer-events: none;
+    }
+    .chopomatic-stage {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Increase the approved mascot artwork by 20% without moving its anchor. */
+    .chopomatic-mascot {
+      width: 51.6%;
+      max-width: 564px;
+      max-height: 78%;
+      right: -1%;
+    }
+
+    /* Match the lighter, pastel dimensional ink highlights used on mobile. */
+    .chopomatic-title {
+      text-shadow: 0 1px 0 #fae8d5, 1px 2px 0 #e7b7a4, 2px 3px 0 #d48f81;
+    }
+    .chopomatic-ad-subhead {
+      text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #c4ded0, 2px 3px 0 #a8cbb9;
+    }
+    .chopomatic-ad-description {
+      text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #d4dfc9;
+    }
+    .chopomatic-ad-claims {
+      text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #edc3b5, 2px 3px 0 #dfaa9c;
+    }
+    .chopomatic-ad-invention {
+      text-shadow: 0 1px 0 #fff0df, 1px 2px 0 #efb6a8, 2px 3px 0 #df9488;
+    }
+    .chopomatic-disclaimer strong {
+      text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #c4ded0, 2px 3px 0 #a8cbb9;
+    }
+    .chopomatic-disclaimer span {
+      text-shadow: 0 1px 0 #f8ead8, 1px 2px 0 #d4dfc9;
+    }
+  }
+
 </style>
 </head>
 <body>
