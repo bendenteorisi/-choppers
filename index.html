@@ -485,9 +485,9 @@
     .hero {
       /* Keep two columns on phones too. Height follows the artwork, not the full viewport. */
       height: auto;
-      min-height: clamp(380px, 88vw, 500px);
+      min-height: calc(clamp(380px, 88vw, 500px) + 64px);
       grid-template-columns: minmax(0, 46%) minmax(0, 54%);
-      padding: 8px 7px 12px;
+      padding: 8px 7px 76px;
       align-items: center;
     }
     .hero-copy {
@@ -537,7 +537,7 @@
     .language-switch { font-size: 9px; gap: 2px; }
     .menu-toggle { width: 18px; }
     .hero {
-      min-height: 360px;
+      min-height: 424px;
       grid-template-columns: minmax(0, 46%) minmax(0, 54%);
       padding-inline: 5px;
       align-items: center;
@@ -2222,8 +2222,7 @@
       margin: 2px 0 23px 0;
       padding: 2px 10px 9px 4px;
       gap: 1px;
-      /* +40% desktop-only size for CHOPS / MIXES / PREPARES. */
-      font-size: clamp(32.2px, 3.01vw, 47.6px);
+      font-size: clamp(23px, 2.15vw, 34px);
       line-height: 1.02;
       transform: rotate(-1deg);
       transform-origin: left top;
@@ -2896,7 +2895,7 @@
               const decalBasis = new THREE.Matrix4().makeBasis(tangentRight, tangentUp, surfaceNormal);
               const decalOrientation = new THREE.Euler().setFromRotationMatrix(decalBasis);
               const decalPosition = surfaceHit.point.clone().addScaledVector(surfaceNormal, 0.0025);
-              const decalSize = new THREE.Vector3(0.235, 0.235, 0.055);
+              const decalSize = new THREE.Vector3(0.376, 0.376, 0.055);
 
               const decalGeometry = new DecalGeometry(frontPanel, decalPosition, decalOrientation, decalSize);
               // DecalGeometry returns world-space vertices. Convert them into modelRoot-local space
@@ -3101,7 +3100,7 @@
             // It stays hidden during idle/processing, appears inside the chamber after
             // the ingredients disappear, then exits and lands beside the machine.
             const loadSandwichPackage = async () => {
-              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=53');
+              const bagGltf = await loader.loadAsync('assets/coffee_paper_bag_choppers_upright.glb?v=54');
               const bagAsset = bagGltf.scene;
               bagAsset.updateMatrixWorld(true);
 
@@ -3148,6 +3147,9 @@
                   clone.side = THREE.DoubleSide;
                   if (clone.map) {
                     clone.map.colorSpace = THREE.SRGBColorSpace;
+                    clone.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                    clone.map.magFilter = THREE.LinearFilter;
+                    clone.map.minFilter = THREE.LinearMipmapLinearFilter;
                     clone.map.needsUpdate = true;
                   }
                   clone.color.set('#ffffff');
