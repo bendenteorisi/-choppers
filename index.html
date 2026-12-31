@@ -1802,6 +1802,31 @@
   }
 }
 
+
+
+  /* V65 DESKTOP ONLY: anchor the ad copy further left, leaving a stable lane before the mascot.
+     Mobile rules remain untouched and continue to be handled by the existing max-width media queries. */
+  @media (min-width: 761px) {
+    .chopomatic-ad-copy-inner {
+      width: 64%;
+      max-width: 520px;
+      margin-left: -28px;
+      margin-right: auto;
+      align-self: flex-start;
+    }
+    .chopomatic-ad-subhead,
+    .chopomatic-ad-description,
+    .chopomatic-ad-claims,
+    .chopomatic-ad-invention,
+    .chopomatic-disclaimer {
+      margin-left: 0;
+    }
+    .chopomatic-mascot {
+      width: 43%;
+      right: -1%;
+    }
+  }
+
 </style>
 </head>
 <body>
