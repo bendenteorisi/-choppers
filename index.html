@@ -3545,6 +3545,48 @@
     }
   }
 
+  /* Smooth checker belts: move a composited repeating layer by exactly one tile cycle.
+     This avoids the mobile 34px tile / old 40px keyframe mismatch that caused visible jumps. */
+  .checker-transition {
+    position: relative;
+    background-image: none !important;
+    animation: none !important;
+  }
+  .checker-transition::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + 40px);
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23fff8eb'/%3E%3Crect x='0' y='0' width='20' height='20' fill='%237d0108'/%3E%3Crect x='20' y='20' width='20' height='20' fill='%237d0108'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 40px 40px;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    animation: checker-belt-slide 0.94s linear infinite;
+  }
+  .checker-transition--brand::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23fff8eb'/%3E%3Crect x='0' y='0' width='20' height='20' fill='%2306415c'/%3E%3Crect x='20' y='20' width='20' height='20' fill='%2306415c'/%3E%3C/svg%3E");
+  }
+  @keyframes checker-belt-slide {
+    to { transform: translate3d(-40px, 0, 0); }
+  }
+  @media (max-width: 760px) {
+    .checker-transition::before {
+      width: calc(100% + 34px);
+      background-size: 34px 34px;
+      animation-name: checker-belt-slide-mobile;
+    }
+  }
+  @keyframes checker-belt-slide-mobile {
+    to { transform: translate3d(-34px, 0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .checker-transition::before { animation: none !important; }
+  }
+
 </style>
 </head>
 <body>
