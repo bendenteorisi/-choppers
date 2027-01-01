@@ -3607,18 +3607,28 @@
     width: min(100%, 900px);
     margin: 0 auto;
     padding: clamp(24px, 3.4vw, 40px) clamp(14px, 3.2vw, 32px);
-    border: 6px double var(--navy);
-    border-radius: 5px;
+    border: 3px solid var(--red);
+    border-radius: 30px 7px 30px 7px;
     background: rgba(255, 248, 235, .36);
-    box-shadow: inset 0 0 0 7px rgba(125, 1, 8, .10),
+    box-shadow: inset 0 0 0 5px var(--navy),
+                inset 0 0 0 8px var(--cream),
+                inset 0 0 0 10px rgba(125, 1, 8, .78),
                 0 3px 0 rgba(58, 37, 20, .08);
   }
   .menu-paper::before {
     content: "";
     position: absolute;
-    inset: 9px;
-    border: 1px solid rgba(125, 1, 8, .48);
-    border-radius: 2px;
+    inset: 12px;
+    border: 1.5px solid rgba(6, 65, 92, .78);
+    border-radius: 21px 4px 21px 4px;
+    pointer-events: none;
+  }
+  .menu-paper::after {
+    content: "";
+    position: absolute;
+    inset: 17px;
+    border: 1px solid rgba(125, 1, 8, .42);
+    border-radius: 16px 3px 16px 3px;
     pointer-events: none;
   }
   .menu-paper > * {
@@ -3736,40 +3746,32 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    min-height: 32px;
+    min-height: 38px;
     margin-top: 9px;
-    padding: 4px 17px 5px;
-    border: 3px double #f3e5ce;
-    outline: 1px solid rgba(125, 1, 8, .92);
-    outline-offset: -5px;
-    border-radius: 4px 2px 4px 2px;
-    background: linear-gradient(180deg, #94111a 0%, var(--red) 56%, #760008 100%);
-    color: #fff0d8;
-    box-shadow: 0 2px 0 rgba(84, 18, 15, .24),
-                inset 0 1px 0 rgba(255, 240, 216, .28),
-                inset 0 -1px 0 rgba(42, 8, 8, .18);
+    padding: 7px 23px 8px;
+    border: 2px solid var(--red);
+    border-radius: 0;
+    background: #f6e8d1;
+    color: var(--red);
+    filter: drop-shadow(4px 4px 0 rgba(6, 65, 92, .92));
     cursor: pointer;
     font-family: 'Oswald', Impact, sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: .13em;
+    letter-spacing: .10em;
     line-height: 1;
     text-transform: uppercase;
-    transform: rotate(-.7deg);
-    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+    clip-path: polygon(0 13%, 4% 13%, 4% 0, 96% 0, 96% 13%, 100% 13%, 100% 87%, 96% 87%, 96% 100%, 4% 100%, 4% 87%, 0 87%);
+    transition: filter .16s ease, transform .16s ease, background-color .16s ease;
   }
-  .menu-detail-trigger::before,
-  .menu-detail-trigger::after {
+  .menu-detail-trigger::before {
     content: "";
     position: absolute;
-    top: 50%;
-    width: 11px;
-    height: 2px;
-    background: var(--navy);
-    transform: translateY(-50%);
+    inset: 4px;
+    border: 1px solid rgba(125, 1, 8, .58);
+    pointer-events: none;
+    clip-path: polygon(0 13%, 4% 13%, 4% 0, 96% 0, 96% 13%, 100% 13%, 100% 87%, 96% 87%, 96% 100%, 4% 100%, 4% 87%, 0 87%);
   }
-  .menu-detail-trigger::before { right: calc(100% + 8px); }
-  .menu-detail-trigger::after { left: calc(100% + 8px); }
   .menu-detail-arrow {
     margin-top: -1px;
     font-family: Georgia, serif;
@@ -3777,9 +3779,9 @@
     line-height: 10px;
   }
   .menu-detail-trigger:hover {
-    background: #65050b;
-    box-shadow: 0 4px 0 rgba(84, 18, 15, .22);
-    transform: translateY(-2px) rotate(-.7deg);
+    background: #fff1da;
+    filter: drop-shadow(5px 5px 0 rgba(6, 65, 92, .92));
+    transform: translate(-1px, -1px);
   }
   .menu-detail-trigger:focus-visible,
   .menu-photo-close:focus-visible {
@@ -3856,8 +3858,16 @@
   }
   @media (max-width: 760px) {
     .menu-section { padding: 36px 10px 52px; }
-    .menu-paper { padding: 22px 10px; border-width: 4px; box-shadow: inset 0 0 0 5px rgba(125, 1, 8, .10); }
-    .menu-paper::before { inset: 6px; }
+    .menu-paper {
+      padding: 22px 10px;
+      border-width: 3px;
+      border-radius: 23px 5px 23px 5px;
+      box-shadow: inset 0 0 0 4px var(--navy),
+                  inset 0 0 0 6px var(--cream),
+                  inset 0 0 0 8px rgba(125, 1, 8, .78);
+    }
+    .menu-paper::before { inset: 9px; border-width: 1px; border-radius: 16px 3px 16px 3px; }
+    .menu-paper::after { inset: 13px; border-radius: 12px 2px 12px 2px; }
     .menu-header { margin-bottom: 15px; }
      .menu-heading {
       font-size: clamp(64px, 18vw, 84px);
