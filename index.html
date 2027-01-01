@@ -3659,6 +3659,15 @@
     width: min(100%, 820px);
     margin: 0 auto;
   }
+  /* Desktop menu: tighten the vertical rhythm without changing the mobile layout. */
+  @media (min-width: 761px) {
+    .menu-header { margin-bottom: clamp(18px, 2.4vw, 27px); }
+    .menu-product { padding-top: clamp(8px, 1.05vw, 12px); padding-bottom: clamp(8px, 1.05vw, 12px); }
+    .menu-product + .menu-product { margin-top: 0; }
+    .menu-product-titleline { margin-bottom: 3px; }
+    .menu-product-ingredients { line-height: 1.25; }
+    .menu-detail-trigger { margin-top: 5px; min-height: 29px; }
+  }
   .menu-product {
     position: relative;
     padding: clamp(15px, 2vw, 23px) clamp(8px, 1.8vw, 18px) clamp(15px, 2.1vw, 24px);
@@ -4168,16 +4177,29 @@
       });
     });
 
-    // Replay the short knife-slice effect on every VIEW MENU click; keep the link action intact.
+    // Let the complete knife-slice animation play before navigating to the menu.
+    // This works identically on touch and desktop, and respects reduced-motion settings.
     const menuCta = document.querySelector('.menu-cta');
-    menuCta.addEventListener('click', () => {
+    let menuNavigationTimer = null;
+    menuCta.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (menuNavigationTimer) window.clearTimeout(menuNavigationTimer);
       menuCta.classList.remove('is-cut');
       void menuCta.offsetWidth;
       menuCta.classList.add('is-cut');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      menuNavigationTimer = window.setTimeout(() => {
+        menuCta.classList.remove('is-cut');
+        document.querySelector('#menu')?.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start'
+        });
+        menuNavigationTimer = null;
+      }, reducedMotion ? 80 : 720);
     });
     menuCta.addEventListener('animationend', (event) => {
       if (event.target === menuCta && event.animationName === 'knife-cut-impact') {
-        menuCta.classList.remove('is-cut');
+        // Keep the split visible until the delayed navigation begins.
       }
     });
 
