@@ -3602,8 +3602,28 @@
     scroll-margin-top: calc(var(--header-height) + 10px);
   }
   .menu-paper {
+    position: relative;
+    box-sizing: border-box;
     width: min(100%, 900px);
     margin: 0 auto;
+    padding: clamp(24px, 3.4vw, 40px) clamp(14px, 3.2vw, 32px);
+    border: 6px double var(--navy);
+    border-radius: 5px;
+    background: rgba(255, 248, 235, .36);
+    box-shadow: inset 0 0 0 7px rgba(125, 1, 8, .10),
+                0 3px 0 rgba(58, 37, 20, .08);
+  }
+  .menu-paper::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(125, 1, 8, .48);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .menu-paper > * {
+    position: relative;
+    z-index: 1;
   }
   .menu-header {
     display: flex;
@@ -3808,7 +3828,9 @@
     line-height: 1.45;
   }
   @media (max-width: 760px) {
-    .menu-section { padding: 36px 14px 52px; }
+    .menu-section { padding: 36px 10px 52px; }
+    .menu-paper { padding: 22px 10px; border-width: 4px; box-shadow: inset 0 0 0 5px rgba(125, 1, 8, .10); }
+    .menu-paper::before { inset: 6px; }
     .menu-header { margin-bottom: 18px; }
     .menu-heading { font-size: clamp(64px, 18vw, 84px); text-shadow: 3px 3px 0 rgba(6, 65, 92, .88); }
     .menu-heading::after { left: 19%; right: 12%; bottom: 1px; height: 8px; border-bottom-width: 5px; }
@@ -3962,9 +3984,9 @@
           <h3>THE NEW YORKER</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">dana bacon, kırmızı soğan, iceberg, domates, biberli peynir, cheddar, sour cream, mustard mayo</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient01">dana bacon, kırmızı soğan, iceberg, domates, biberli peynir, cheddar, sour cream, mustard mayo</p>
         <button class="menu-detail-trigger" type="button" data-product-index="0" data-photo-key="The New Yorker" aria-label="THE NEW YORKER — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -3974,9 +3996,9 @@
           <h3>CHOPPED PEPPERONI</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">iceberg, domates, roka, mısır, sarı-kırmızı California ve köy biberi, kroton, pesto mayo, pesto sos, dana İtalyan salam, mozzarella</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient02">iceberg, domates, roka, mısır, sarı-kırmızı California ve köy biberi, kroton, pesto mayo, pesto sos, dana İtalyan salam, mozzarella</p>
         <button class="menu-detail-trigger" type="button" data-product-index="1" data-photo-key="Chopped Pepperoni" aria-label="CHOPPED PEPPERONI — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -3986,9 +4008,9 @@
           <h3>CHOPPED BACON</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">iceberg, domates, roka, sarı-kırmızı California ve köy biberi, soğan kıtırı, kroton, türlü mayo, guacamole sos, dana bacon, parmesan</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient03">iceberg, domates, roka, sarı-kırmızı California ve köy biberi, soğan kıtırı, kroton, türlü mayo, guacamole sos, dana bacon, parmesan</p>
         <button class="menu-detail-trigger" type="button" data-product-index="2" data-photo-key="Chopped Bacon" aria-label="CHOPPED BACON — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -3998,9 +4020,9 @@
           <h3>CHOPPED LAMB COTTO</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">iceberg, domates, roka, jalapeño, sarı-kırmızı California ve köy biberi, kırmızı soğan turşusu, Choppers mayo, hünkar sos, kuzu cotto, edam</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient04">iceberg, domates, roka, jalapeño, sarı-kırmızı California ve köy biberi, kırmızı soğan turşusu, Choppers mayo, hünkar sos, kuzu cotto, edam</p>
         <button class="menu-detail-trigger" type="button" data-product-index="3" data-photo-key="Chopped Lamb Cotto" aria-label="CHOPPED LAMB COTTO — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4010,9 +4032,9 @@
           <h3>CHOPPED RIBEYE</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">iceberg, domates, roka, jalapeño, mısır, soğan kıtırı, kroton, Choppers mayo, spinach sos, antrikot füme dana, mozzarella, parmesan</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient05">iceberg, domates, roka, jalapeño, mısır, soğan kıtırı, kroton, Choppers mayo, spinach sos, antrikot füme dana, mozzarella, parmesan</p>
         <button class="menu-detail-trigger" type="button" data-product-index="4" data-photo-key="Chopped Ribeye" aria-label="CHOPPED RIBEYE — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4022,9 +4044,9 @@
           <h3>CHOP CHEESE BURGER</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">dana kıyma, iceberg, domates, karamelize soğan, cheddar</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient06">dana kıyma, iceberg, domates, karamelize soğan, cheddar</p>
         <button class="menu-detail-trigger" type="button" data-product-index="5" data-photo-key="Chop Cheese Burger" aria-label="CHOP CHEESE BURGER — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4034,9 +4056,9 @@
           <h3>SLOPPY JOE</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">dana kıyma, Sloppy Joe sos, cheddar</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient07">dana kıyma, Sloppy Joe sos, cheddar</p>
         <button class="menu-detail-trigger" type="button" data-product-index="6" data-photo-key="Sloppy Joe" aria-label="SLOPPY JOE — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4046,9 +4068,9 @@
           <h3>ROASTED DELI & PEPPER</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">ızgara şarküteri çeşitleri, roka, iceberg, top mozzarella, siyah dilim zeytin, mısır, köz biber sos, cream cheese</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient08">ızgara şarküteri çeşitleri, roka, iceberg, top mozzarella, siyah dilim zeytin, mısır, köz biber sos, cream cheese</p>
         <button class="menu-detail-trigger" type="button" data-product-index="7" data-photo-key="Roasted Deli & Pepper" aria-label="ROASTED DELI & PEPPER — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4058,9 +4080,9 @@
           <h3>SALMON SUPREME</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">somon gravlax, kırmızı soğan, roka, iceberg, avokado, parmesan, cream cheese, mustard mayo, balzamik cream, zeytinyağı, lime</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient09">somon gravlax, kırmızı soğan, roka, iceberg, avokado, parmesan, cream cheese, mustard mayo, balzamik cream, zeytinyağı, lime</p>
         <button class="menu-detail-trigger" type="button" data-product-index="8" data-photo-key="Salmon Supreme" aria-label="SALMON SUPREME — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4070,9 +4092,9 @@
           <h3>LOUISIANA HONEY CHICKEN</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">tavuk kalça, rip tip sos, kibrit patates, iceberg, kale, sour cream</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient10">tavuk kalça, rip tip sos, kibrit patates, iceberg, kale, sour cream</p>
         <button class="menu-detail-trigger" type="button" data-product-index="9" data-photo-key="Louisiana Honey Chicken" aria-label="LOUISIANA HONEY CHICKEN — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4082,9 +4104,9 @@
           <h3>CLASSIC CAESAR</h3>
           <span class="menu-product-dots" aria-hidden="true"></span>
         </div>
-        <p class="menu-product-ingredients">tavuk göğsü, kale, iceberg, kıvırcık, kroton, Caesar sos</p>
+        <p class="menu-product-ingredients" data-i18n="menuIngredient11">tavuk göğsü, kale, iceberg, kıvırcık, kroton, Caesar sos</p>
         <button class="menu-detail-trigger" type="button" data-product-index="10" data-photo-key="Classic Caesar" aria-label="CLASSIC CAESAR — view sandwich photo">
-          <span data-i18n="viewPhoto">VIEW PHOTO</span>
+          <span data-i18n="viewDetails">VIEW PHOTO</span>
           <span class="menu-detail-arrow" aria-hidden="true">›</span>
         </button>
       </article>
@@ -4103,8 +4125,8 @@
 
   <script>
     const copy = {
-      tr: { viewPhoto: 'FOTOĞRAFI GÖR', close: 'KAPAT', menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemelerinizi yerleştirin, düğmeye basın; Chop-O-Matic doğrasın, karıştırsın ve sandviçinizi hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: "Alternatif bir evrende, Choppers markasının 1957'de New York'ta icat ettiği makinenin reklamı!", adPress: 'BASIN' },
-      en: { viewPhoto: 'VIEW PHOTO', close: 'CLOSE', menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Load your ingredients, press the button, and let the Chop-O-Matic chop, mix and prepare your sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'An advertisement for a machine invented by Choppers in New York in 1957 — in an alternate universe!', adPress: 'PRESS' }
+      tr: { viewDetails: 'DETAYI GÖR', detailAria: 'detaylarını görüntüle', close: 'KAPAT', closePhoto: 'Fotoğrafı kapat', menuIngredient01: "dana bacon, kırmızı soğan, iceberg, domates, biberli peynir, cheddar, sour cream, mustard mayo", menuIngredient02: "iceberg, domates, roka, mısır, sarı-kırmızı California ve köy biberi, kroton, pesto mayo, pesto sos, dana İtalyan salam, mozzarella", menuIngredient03: "iceberg, domates, roka, sarı-kırmızı California ve köy biberi, soğan kıtırı, kroton, türlü mayo, guacamole sos, dana bacon, parmesan", menuIngredient04: "iceberg, domates, roka, jalapeño, sarı-kırmızı California ve köy biberi, kırmızı soğan turşusu, Choppers mayo, hünkar sos, kuzu cotto, edam", menuIngredient05: "iceberg, domates, roka, jalapeño, mısır, soğan kıtırı, kroton, Choppers mayo, spinach sos, antrikot füme dana, mozzarella, parmesan", menuIngredient06: "dana kıyma, iceberg, domates, karamelize soğan, cheddar", menuIngredient07: "dana kıyma, Sloppy Joe sos, cheddar", menuIngredient08: "ızgara şarküteri çeşitleri, roka, iceberg, top mozzarella, siyah dilim zeytin, mısır, köz biber sos, cream cheese", menuIngredient09: "somon gravlax, kırmızı soğan, roka, iceberg, avokado, parmesan, cream cheese, mustard mayo, balzamik cream, zeytinyağı, lime", menuIngredient10: "tavuk kalça, rip tip sos, kibrit patates, iceberg, kale, sour cream", menuIngredient11: "tavuk göğsü, kale, iceberg, kıvırcık, kroton, Caesar sos", menu: 'MENÜ', story: 'HİKÂYEMİZ', location: 'KONUM', contact: 'İLETİŞİM', cta: 'MENÜYÜ GÖR', tagline: 'Taptaze Doğranır, Cesurca Sunulur.', menuLabel: 'Menüyü aç', adTitleLead: 'KARŞINIZDA', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Bizim (Neredeyse) Meşhur Sandviç Makinemiz!', adDescription: 'Malzemelerinizi yerleştirin, düğmeye basın; Chop-O-Matic doğrasın, karıştırsın ve sandviçinizi hazırlasın!', adClaimOne: 'DOĞRAR!', adClaimTwo: 'KARIŞTIRIR!', adClaimThree: 'HAZIRLAR!', adInvention: 'ALTERNATİF BİR 1957’DEN EĞLENCELİ BİR İCAT!', adDisclaimerTitle: 'GERÇEK BİR MAKİNE DEĞİLDİR!', adDisclaimerText: "Alternatif bir evrende, Choppers markasının 1957'de New York'ta icat ettiği makinenin reklamı!", adPress: 'BASIN' },
+      en: { viewDetails: 'VIEW DETAILS', detailAria: 'view details for', close: 'CLOSE', closePhoto: 'Close photo', menuIngredient01: "beef bacon, red onion, iceberg lettuce, tomato, pepper cheese, cheddar, sour cream and mustard mayo", menuIngredient02: "iceberg lettuce, tomato, arugula, corn, red and yellow California peppers, green pepper, croutons, pesto mayo, pesto sauce, beef Italian salami and mozzarella", menuIngredient03: "iceberg lettuce, tomato, arugula, red and yellow California peppers, green pepper, crispy onions, croutons, house mayo, guacamole sauce, beef bacon and parmesan", menuIngredient04: "iceberg lettuce, tomato, arugula, jalapeño, red and yellow California peppers, green pepper, pickled red onion, Choppers mayo, Hünkar sauce, lamb cotto and Edam cheese", menuIngredient05: "iceberg lettuce, tomato, arugula, jalapeño, corn, crispy onions, croutons, Choppers mayo, spinach sauce, smoked ribeye beef, mozzarella and parmesan", menuIngredient06: "ground beef, iceberg lettuce, tomato, caramelized onion and cheddar", menuIngredient07: "ground beef, Sloppy Joe sauce and cheddar", menuIngredient08: "grilled deli meats, arugula, iceberg lettuce, fresh mozzarella, sliced black olives, corn, roasted pepper sauce and cream cheese", menuIngredient09: "salmon gravlax, red onion, arugula, iceberg lettuce, avocado, parmesan, cream cheese, mustard mayo, balsamic cream, olive oil and lime", menuIngredient10: "chicken thigh, rib-tip sauce, matchstick fries, iceberg lettuce, kale and sour cream", menuIngredient11: "chicken breast, kale, iceberg lettuce, curly lettuce, croutons and Caesar dressing", menu: 'MENU', story: 'OUR STORY', location: 'LOCATION', contact: 'CONTACT', cta: 'VIEW MENU', tagline: 'Freshly Chopped. Boldly Served.', menuLabel: 'Open navigation', adTitleLead: 'THE', adTitleMain: 'CHOP-O-MATIC', adSubhead: 'Our (Almost) Famous Sandwich Machine!', adDescription: 'Load your ingredients, press the button, and let the Chop-O-Matic chop, mix and prepare your sandwich!', adClaimOne: 'CHOPS!', adClaimTwo: 'MIXES!', adClaimThree: 'PREPARES!', adInvention: 'A FUN INVENTION FROM AN ALTERNATE 1957!', adDisclaimerTitle: 'NOT A REAL MACHINE!', adDisclaimerText: 'An advertisement for a machine invented by Choppers in New York in 1957 — in an alternate universe!', adPress: 'PRESS' }
     };
 
     const langButtons = document.querySelectorAll('[data-lang]');
@@ -4118,6 +4140,11 @@
         item.setAttribute('aria-pressed', String(item.dataset.lang === language));
       });
       document.querySelector('.menu-toggle').setAttribute('aria-label', copy[language].menuLabel);
+      document.querySelectorAll('.menu-detail-trigger').forEach((button) => {
+        const productName = button.closest('.menu-product').querySelector('h3').textContent.trim();
+        button.setAttribute('aria-label', `${productName} — ${copy[language].detailAria}`);
+      });
+      document.querySelector('.menu-photo-close').setAttribute('aria-label', copy[language].closePhoto);
     }
 
     langButtons.forEach((button) => {
