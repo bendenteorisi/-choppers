@@ -3891,6 +3891,62 @@
     .menu-photo-image { max-height: 60vh; }
     .menu-photo-ingredients { font-size: 13px; }
   }
+  /* Individual menu cards + vintage ticket-style detail labels. */
+  .menu-product {
+    box-sizing: border-box;
+    padding: clamp(12px, 1.45vw, 17px) clamp(12px, 1.8vw, 20px);
+    border: 1.2px solid rgba(38, 35, 29, .88);
+    border-radius: 13px;
+    background: rgba(255, 248, 235, .22);
+  }
+  .menu-product + .menu-product {
+    margin-top: clamp(9px, 1.1vw, 13px);
+  }
+  .menu-product:nth-child(3n)::after {
+    display: none;
+  }
+  .menu-product-titleline {
+    margin-bottom: 6px;
+  }
+  .menu-detail-trigger {
+    min-height: 37px;
+    margin-top: 10px;
+    padding: 7px 25px 8px;
+    border: 2px solid var(--red);
+    border-radius: 0;
+    background: #f7ead5;
+    color: var(--red);
+    filter: drop-shadow(3px 3px 0 rgba(6, 65, 92, .95));
+    clip-path: polygon(0 16%, 4% 16%, 4% 0, 96% 0, 96% 16%, 100% 16%, 100% 84%, 96% 84%, 96% 100%, 4% 100%, 4% 84%, 0 84%);
+    font-size: 13px;
+    letter-spacing: .09em;
+  }
+  .menu-detail-trigger::before {
+    inset: 4px;
+    border: 1px solid rgba(125, 1, 8, .72);
+    clip-path: polygon(0 16%, 4% 16%, 4% 0, 96% 0, 96% 16%, 100% 16%, 100% 84%, 96% 84%, 96% 100%, 4% 100%, 4% 84%, 0 84%);
+  }
+  .menu-detail-trigger:hover {
+    background: #fff2df;
+    filter: drop-shadow(4px 4px 0 rgba(6, 65, 92, .95));
+    transform: translate(-1px, -1px);
+  }
+  @media (max-width: 760px) {
+    .menu-product {
+      padding: 12px 10px 13px;
+      border-radius: 11px;
+    }
+    .menu-product + .menu-product {
+      margin-top: 9px;
+    }
+    .menu-detail-trigger {
+      min-height: 35px;
+      margin-top: 8px;
+      padding: 6px 19px 7px;
+      font-size: 12px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .menu-detail-trigger { transition: none; }
   }
