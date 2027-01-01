@@ -3596,9 +3596,9 @@
     padding: clamp(46px, 6vw, 84px) 20px clamp(54px, 7vw, 92px);
     background-color: var(--cream);
     background-image:
-      radial-gradient(rgba(74, 48, 27, .055) .7px, transparent .9px),
-      radial-gradient(rgba(255, 255, 255, .34) .65px, transparent .9px);
-    background-size: 8px 8px, 13px 13px;
+      radial-gradient(rgba(74, 48, 27, .045) .65px, transparent .9px),
+      radial-gradient(rgba(255, 255, 255, .30) .6px, transparent .9px);
+    background-size: 9px 9px, 14px 14px;
     scroll-margin-top: calc(var(--header-height) + 10px);
   }
   .menu-paper {
@@ -3656,8 +3656,8 @@
     bottom: 0;
     height: 11px;
     border-bottom: 6px solid var(--navy);
-    border-radius: 50%;
-    transform: rotate(-4deg);
+    border-radius: 0 0 58% 34%;
+    transform: rotate(-3deg) skewX(-7deg);
   }
   .menu-products {
     width: min(100%, 820px);
@@ -3679,6 +3679,18 @@
   }
   .menu-product + .menu-product {
     margin-top: clamp(2px, .5vw, 5px);
+  }
+  .menu-product:nth-child(3n)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    width: 54px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red) 18%, var(--red) 82%, transparent);
+    opacity: .36;
+    transform: translateX(-50%);
+    pointer-events: none;
   }
   .menu-product-titleline {
     display: grid;
@@ -3727,13 +3739,15 @@
     min-height: 32px;
     margin-top: 9px;
     padding: 4px 17px 5px;
-    border: 2px solid #f3e5ce;
-    outline: 1px solid var(--red);
-    outline-offset: -4px;
-    border-radius: 2px;
-    background: var(--red);
+    border: 3px double #f3e5ce;
+    outline: 1px solid rgba(125, 1, 8, .92);
+    outline-offset: -5px;
+    border-radius: 4px 2px 4px 2px;
+    background: linear-gradient(180deg, #94111a 0%, var(--red) 56%, #760008 100%);
     color: #fff0d8;
-    box-shadow: 0 2px 0 rgba(84, 18, 15, .22);
+    box-shadow: 0 2px 0 rgba(84, 18, 15, .24),
+                inset 0 1px 0 rgba(255, 240, 216, .28),
+                inset 0 -1px 0 rgba(42, 8, 8, .18);
     cursor: pointer;
     font-family: 'Oswald', Impact, sans-serif;
     font-size: 12px;
