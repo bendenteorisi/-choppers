@@ -3989,6 +3989,64 @@
     .menu-detail-trigger { transition: none; }
   }
 
+
+  /* Subtle 1950s print refinements — menu only. */
+  .menu-paper {
+    background-color: #f6ead7;
+    background-image:
+      radial-gradient(rgba(79, 53, 31, .050) .55px, transparent .78px),
+      radial-gradient(rgba(255, 255, 255, .24) .65px, transparent .95px),
+      linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(118, 73, 37, .025));
+    background-size: 7px 7px, 13px 13px, 100% 100%;
+    background-position: 0 0, 3px 4px, 0 0;
+  }
+
+  /* A stronger mid-century display face for the product names. */
+  .menu-product-titleline h3 {
+    font-family: 'Bowlby One SC', 'Oswald', sans-serif;
+    font-size: clamp(17px, 1.32vw, 21px);
+    font-weight: 400;
+    letter-spacing: .012em;
+    text-shadow: .45px .45px 0 rgba(125, 1, 8, .24),
+                 0 1px 0 rgba(255, 242, 220, .70);
+  }
+
+  /* Small printed separator between the headline and ingredient copy. */
+  .menu-product-ingredients::before {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 1px;
+    margin: 0 auto 5px;
+    background: linear-gradient(90deg, transparent, rgba(125, 1, 8, .52), transparent);
+  }
+
+  /* Light ink-on-paper character without adding heavy shadows or filters. */
+  .menu-product-ingredients {
+    text-shadow: .18px .18px 0 rgba(18, 63, 61, .18);
+  }
+  .menu-detail-trigger {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(125, 1, 8, .018) 0,
+      rgba(125, 1, 8, .018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    text-shadow: .25px .2px 0 rgba(125, 1, 8, .18);
+  }
+
+  @media (max-width: 760px) {
+    .menu-product-titleline h3 {
+      font-size: clamp(16px, 4.2vw, 21px);
+      letter-spacing: .008em;
+    }
+    .menu-product-ingredients::before {
+      width: 24px;
+      margin-bottom: 4px;
+    }
+  }
+
 </style>
 </head>
 <body>
