@@ -3937,6 +3937,54 @@
     }
   }
 
+
+  /* Desktop-only two-column menu grid; mobile keeps its original single column. */
+  @media (min-width: 900px) {
+    .menu-products {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 18px;
+      row-gap: 14px;
+      align-items: stretch;
+      width: min(100%, 820px);
+    }
+    .menu-product,
+    .menu-product + .menu-product {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-width: 0;
+      height: 100%;
+      margin: 0;
+      padding: 14px 12px 15px;
+    }
+    .menu-product-titleline {
+      grid-template-columns: minmax(8px, 1fr) auto minmax(8px, 1fr);
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+    .menu-product-titleline h3 {
+      font-size: clamp(17px, 1.35vw, 21px);
+      letter-spacing: .025em;
+    }
+    .menu-product-ingredients {
+      max-width: 100%;
+      font-size: 15px;
+      line-height: 1.34;
+    }
+    .menu-detail-trigger {
+      align-self: center;
+      margin-top: auto;
+      padding-top: 7px;
+    }
+    /* Keep the final, unpaired sandwich centered rather than stretching it. */
+    .menu-product:last-child {
+      grid-column: 1 / -1;
+      width: calc(50% - 9px);
+      justify-self: center;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .menu-detail-trigger { transition: none; }
   }
