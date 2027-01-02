@@ -4364,30 +4364,46 @@
   }
 
 
-  /* True thermal-ticket reveal: the receipt feed itself reveals the ink and photo. */
+  /* Reliable thermal ticket feed: reveal the whole printed ticket as the paper advances.
+     A height reveal avoids large clip-path repaints and keeps the poster image ratio intact. */
+  .menu-photo-dialog .receipt-paper {
+    height: auto;
+    overflow: hidden;
+    clip-path: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
   .menu-photo-dialog.is-printing .receipt-paper {
-    animation: receipt-paper-feed 4.9s linear .35s forwards !important;
-    will-change: clip-path;
+    animation: none !important;
   }
-  .menu-photo-dialog.is-printing .receipt-printer {
-    animation: receipt-printer-motor .18s linear .3s 27 !important;
-  }
-  .menu-photo-title,
-  .menu-photo-image,
-  .menu-photo-ingredients {
+  .menu-photo-dialog .menu-photo-title,
+  .menu-photo-dialog .menu-photo-ingredients,
+  .menu-photo-dialog .menu-photo-image {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     clip-path: none !important;
     animation: none !important;
   }
-  @keyframes receipt-paper-feed {
-    0%   { clip-path: inset(0 0 100% 0); }
-    14%  { clip-path: inset(0 0 86% 0); }
-    37%  { clip-path: inset(0 0 63% 0); }
-    63%  { clip-path: inset(0 0 37% 0); }
-    86%  { clip-path: inset(0 0 14% 0); }
-    100% { clip-path: inset(0 0 0 0); }
+  .menu-photo-dialog .menu-photo-image {
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    background: transparent !important;
+  }
+  @media (max-width: 760px) {
+    .menu-photo-dialog .menu-photo-image {
+      max-height: 60vh;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-photo-dialog .receipt-printer {
+      animation: none !important;
+    }
   }
 
 </style>
@@ -4792,34 +4808,127 @@
     const menuDialogTitle = document.getElementById('menu-photo-title');
     const menuDialogIngredients = document.getElementById('menu-photo-ingredients');
     const menuDialogClose = document.getElementById('menu-photo-close');
+    const menuReceiptPaper = document.getElementById('menu-receipt-paper');
+
+    let receiptRequestId = 0;
+    let receiptFeedAnimation = null;
+
+    function cancelReceiptFeed() {
+      if (receiptFeedAnimation) {
+        receiptFeedAnimation.cancel();
+        receiptFeedAnimation = null;
+      }
+    }
+
+    function waitForPosterImage(image, source) {
+      return new Promise((resolve) => {
+        let settled = false;
+        let timeoutId = 0;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          image.removeEventListener('load', onLoad);
+          image.removeEventListener('error', onError);
+          if (timeoutId) window.clearTimeout(timeoutId);
+          resolve(Boolean(ok && image.naturalWidth > 0 && image.naturalHeight > 0));
+        };
+        const onLoad = () => finish(true);
+        const onError = () => finish(false);
+
+        image.addEventListener('load', onLoad, { once: true });
+        image.addEventListener('error', onError, { once: true });
+        timeoutId = window.setTimeout(() => finish(false), 15000);
+        image.src = source;
+        if (image.complete) finish(image.naturalWidth > 0);
+      });
+    }
+
+    async function openPrintedMenuTicket(button) {
+      const requestId = ++receiptRequestId;
+      cancelReceiptFeed();
+      menuDialog.classList.remove('is-printing');
+      menuDialog.removeAttribute('aria-busy');
+      menuDialogImage.style.display = '';
+      menuDialogImage.removeAttribute('src');
+      menuDialogImage.classList.remove('image-load-error');
+      menuDialogImage.alt = '';
+
+      const product = button.closest('.menu-product');
+      if (!product) return;
+
+      const title = product.querySelector('h3')?.textContent.trim() || '';
+      const ingredients = product.querySelector('.menu-product-ingredients')?.textContent.trim() || '';
+      const photoKey = button.dataset.photoKey || '';
+      const photoSource = menuPhotoSources[photoKey];
+
+      menuDialogTitle.textContent = title;
+      menuDialogIngredients.textContent = ingredients;
+      menuDialogImage.alt = `${title} sandwich poster`;
+
+      if (menuReceiptPaper) {
+        menuReceiptPaper.style.height = '0px';
+        menuReceiptPaper.style.overflow = 'hidden';
+      }
+      if (!menuDialog.open) menuDialog.showModal();
+      menuDialog.setAttribute('aria-busy', 'true');
+
+      if (!photoSource || !photoSource.startsWith('data:image/webp;base64,')) {
+        menuDialogImage.style.display = 'none';
+        menuDialogIngredients.textContent = ingredients || 'PHOTO TEMPORARILY UNAVAILABLE';
+      } else {
+        const loaded = await waitForPosterImage(menuDialogImage, photoSource);
+        if (!menuDialog.open || requestId !== receiptRequestId) return;
+
+        if (loaded && typeof menuDialogImage.decode === 'function') {
+          try { await menuDialogImage.decode(); } catch (_) { /* naturalWidth check below is authoritative */ }
+        }
+
+        if (!menuDialog.open || requestId !== receiptRequestId) return;
+        if (!loaded || !menuDialogImage.naturalWidth) {
+          menuDialogImage.classList.add('image-load-error');
+          menuDialogImage.style.display = 'none';
+          menuDialogIngredients.textContent = ingredients || 'PHOTO TEMPORARILY UNAVAILABLE';
+        }
+      }
+
+      if (!menuDialog.open || requestId !== receiptRequestId) return;
+
+      if (!menuReceiptPaper) {
+        menuDialog.removeAttribute('aria-busy');
+        return;
+      }
+
+      // Measure the complete ticket while un-clipped, then feed it from zero height.
+      menuReceiptPaper.style.height = 'auto';
+      const fullPaperHeight = Math.ceil(menuReceiptPaper.getBoundingClientRect().height);
+      menuReceiptPaper.style.height = '0px';
+      void menuReceiptPaper.offsetHeight;
+
+      menuDialog.classList.add('is-printing');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion || !menuReceiptPaper.animate) {
+        menuReceiptPaper.style.height = 'auto';
+        menuDialog.removeAttribute('aria-busy');
+        return;
+      }
+
+      receiptFeedAnimation = menuReceiptPaper.animate(
+        [{ height: '0px' }, { height: `${fullPaperHeight}px` }],
+        { duration: 5400, easing: 'linear', fill: 'forwards' }
+      );
+      receiptFeedAnimation.onfinish = () => {
+        if (requestId !== receiptRequestId || !menuDialog.open) return;
+        menuReceiptPaper.style.height = 'auto';
+        cancelReceiptFeed();
+        menuDialog.removeAttribute('aria-busy');
+      };
+      receiptFeedAnimation.oncancel = () => {
+        if (requestId === receiptRequestId) menuDialog.removeAttribute('aria-busy');
+      };
+    }
 
     document.querySelectorAll('.menu-detail-trigger').forEach((button) => {
-      button.addEventListener('click', () => {
-        const product = button.closest('.menu-product');
-        const title = product.querySelector('h3').textContent.trim();
-        const ingredients = product.querySelector('.menu-product-ingredients').textContent.trim();
-        const photoKey = button.dataset.photoKey;
-        menuDialogTitle.textContent = title;
-        menuDialogIngredients.textContent = ingredients;
-        menuDialogImage.src = menuPhotoSources[photoKey];
-        menuDialogImage.alt = title + ' sandwich';
-        menuDialog.classList.remove('is-printing');
-        if (typeof menuDialog.showModal === 'function') {
-          menuDialog.showModal();
-          // Decode the full-resolution poster first; then let the paper mask reveal it as it feeds.
-          const startReceiptFeed = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (menuDialog.open) menuDialog.classList.add('is-printing');
-          }));
-          if (typeof menuDialogImage.decode === 'function') {
-            menuDialogImage.decode().catch(() => {}).finally(startReceiptFeed);
-          } else if (menuDialogImage.complete && menuDialogImage.naturalWidth) {
-            startReceiptFeed();
-          } else {
-            menuDialogImage.addEventListener('load', startReceiptFeed, { once: true });
-            menuDialogImage.addEventListener('error', startReceiptFeed, { once: true });
-          }
-        }
-      });
+      button.addEventListener('click', () => openPrintedMenuTicket(button));
     });
 
     menuDialogClose.addEventListener('click', () => menuDialog.close());
@@ -4827,8 +4936,13 @@
       if (event.target === menuDialog) menuDialog.close();
     });
     menuDialog.addEventListener('close', () => {
+      receiptRequestId += 1;
+      cancelReceiptFeed();
       menuDialog.classList.remove('is-printing');
+      menuDialog.removeAttribute('aria-busy');
+      if (menuReceiptPaper) menuReceiptPaper.style.height = 'auto';
       menuDialogImage.removeAttribute('src');
+      menuDialogImage.style.display = '';
     });
   </script>
 
