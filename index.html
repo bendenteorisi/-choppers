@@ -4371,6 +4371,23 @@
     }
   }
 
+  /* Keep the printer casing pinned in place while the receipt grows downward.
+     Native dialog centering otherwise re-centres the taller dialog on every frame. */
+  .menu-photo-dialog.is-printing {
+    position: fixed;
+    left: 50%;
+    top: var(--receipt-dialog-top, 12px);
+    margin: 0;
+    transform: translateX(-50%);
+    max-height: min(94vh, 980px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .menu-photo-dialog.is-printing .receipt-printer {
+    animation: none !important;
+    transform: none !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4812,6 +4829,7 @@
       const requestId = ++receiptRequestId;
       cancelReceiptFeed();
       menuDialog.classList.remove('is-printing');
+      menuDialog.style.removeProperty('--receipt-dialog-top');
       menuDialog.removeAttribute('aria-busy');
       menuDialogImage.style.display = '';
       menuDialogImage.removeAttribute('src');
@@ -4868,6 +4886,11 @@
       const fullPaperHeight = Math.ceil(menuReceiptPaper.getBoundingClientRect().height);
       menuReceiptPaper.style.height = '0px';
 
+      // Record the printer's current screen position before the paper expands.
+      // Pinning the dialog to this top coordinate prevents native <dialog> centering
+      // from moving the machine upward as its contents become taller.
+      const printerDialogTop = Math.max(8, Math.round(menuDialog.getBoundingClientRect().top));
+      menuDialog.style.setProperty('--receipt-dialog-top', `${printerDialogTop}px`);
       menuDialog.classList.add('is-printing');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduceMotion || !menuReceiptPaper.animate) {
@@ -4903,6 +4926,7 @@
       receiptRequestId += 1;
       cancelReceiptFeed();
       menuDialog.classList.remove('is-printing');
+      menuDialog.style.removeProperty('--receipt-dialog-top');
       menuDialog.removeAttribute('aria-busy');
       if (menuReceiptPaper) menuReceiptPaper.style.height = 'auto';
       menuDialogImage.removeAttribute('src');
