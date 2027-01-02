@@ -4067,6 +4067,16 @@
     background: transparent;
     box-shadow: none;
   }
+  /* Hide the native dialog scrollbar rail while preserving touch/trackpad scrolling. */
+  .menu-photo-dialog {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .menu-photo-dialog::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
   .menu-photo-dialog::backdrop {
     background: rgba(4, 15, 18, .84);
     backdrop-filter: blur(2px);
