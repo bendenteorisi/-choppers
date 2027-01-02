@@ -4053,6 +4053,214 @@
     border-radius: 0 !important;
   }
 
+
+
+  /* Receipt-printer reveal for sandwich photos — lightweight CSS animation. */
+  .menu-photo-dialog {
+    width: min(590px, calc(100vw - 24px));
+    max-height: min(94vh, 980px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .menu-photo-dialog::backdrop {
+    background: rgba(4, 15, 18, .84);
+    backdrop-filter: blur(2px);
+  }
+  .receipt-scene {
+    width: 100%;
+    padding: 10px 8px 22px;
+    text-align: center;
+  }
+  .receipt-printer {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(88%, 465px);
+    margin: 0 auto;
+    padding: 12px 18px 0;
+    border: 3px solid #0b3b3e;
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, #1a5a55 0%, #0d3438 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.23), 0 5px 0 rgba(52,31,18,.18);
+  }
+  .receipt-printer-topline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 18px;
+    color: #f5e8d2;
+    font-family: 'Oswald', Impact, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .19em;
+    text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  }
+  .receipt-printer-rivet {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: #d7b77d;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.2);
+  }
+  .receipt-printer-slot {
+    position: relative;
+    height: 13px;
+    margin: 10px 0 0;
+    border: 2px solid #071d20;
+    border-radius: 8px 8px 2px 2px;
+    background: linear-gradient(180deg, #061719, #17383a);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.16);
+  }
+  .receipt-printer-slot::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 3px;
+    height: 1px;
+    background: rgba(226, 205, 164, .2);
+  }
+  .receipt-paper {
+    position: relative;
+    box-sizing: border-box;
+    width: min(82%, 430px);
+    margin: 0 auto;
+    overflow: hidden;
+    border-right: 1px solid rgba(117, 83, 48, .38);
+    border-bottom: 1px solid rgba(117, 83, 48, .48);
+    border-left: 1px solid rgba(117, 83, 48, .38);
+    background-color: #f6ead7;
+    background-image:
+      radial-gradient(rgba(79, 53, 31, .055) .55px, transparent .8px),
+      linear-gradient(90deg, rgba(148, 111, 69, .035), transparent 12%, transparent 88%, rgba(148, 111, 69, .035));
+    background-size: 7px 7px, 100% 100%;
+    clip-path: inset(0 0 100% 0);
+    transform-origin: top center;
+    box-shadow: 0 10px 24px rgba(0,0,0,.23);
+  }
+  .menu-photo-dialog.is-printing .receipt-paper {
+    animation: receipt-paper-feed 1.12s cubic-bezier(.2,.76,.28,1) .04s forwards;
+  }
+  @keyframes receipt-paper-feed {
+    0% { clip-path: inset(0 0 100% 0); }
+    100% { clip-path: inset(0 0 0 0); }
+  }
+  .menu-photo-dialog-inner {
+    position: relative;
+    padding: 18px clamp(14px, 3vw, 24px) 22px;
+    text-align: center;
+    background: transparent;
+  }
+  .menu-photo-close {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    float: right;
+    margin: 0 0 8px 8px;
+    padding: 4px 9px;
+    border: 1px solid var(--red);
+    background: rgba(255,248,235,.72);
+    color: var(--red);
+    cursor: pointer;
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+  .menu-photo-close b { font-family: Georgia, serif; font-size: 17px; line-height: 12px; }
+  .menu-photo-title {
+    clear: both;
+    margin: 8px 0 12px;
+    color: var(--red);
+    font-family: 'Bowlby One SC', 'Bree Serif', Georgia, serif;
+    font-size: clamp(21px, 4vw, 29px);
+    font-weight: 400;
+    letter-spacing: .035em;
+    line-height: 1.15;
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  .menu-photo-image {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 390px);
+    max-height: 56vh;
+    margin: 0 auto;
+    object-fit: contain;
+    background: #050505;
+    border: 5px solid #ead9bd;
+    box-shadow: 0 0 0 1px rgba(6, 65, 92, .48), 0 5px 15px rgba(46, 28, 14, .16);
+    clip-path: inset(0 0 100% 0);
+  }
+  .menu-photo-ingredients {
+    max-width: 370px;
+    margin: 13px auto 0;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(125, 1, 8, .48);
+    color: #123f3d;
+    font-family: 'Bree Serif', Georgia, serif;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.42;
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  .menu-photo-dialog.is-printing .menu-photo-title {
+    animation: receipt-ink-text .42s ease-out .22s forwards;
+  }
+  .menu-photo-dialog.is-printing .menu-photo-image {
+    animation: receipt-photo-print 1.22s cubic-bezier(.25,.7,.25,1) .52s forwards;
+  }
+  .menu-photo-dialog.is-printing .menu-photo-ingredients {
+    animation: receipt-ink-text .42s ease-out 1.35s forwards;
+  }
+  @keyframes receipt-photo-print {
+    0% { clip-path: inset(0 0 100% 0); filter: brightness(1.65) saturate(.45); }
+    65% { filter: brightness(1.12) saturate(.78); }
+    100% { clip-path: inset(0 0 0 0); filter: none; }
+  }
+  @keyframes receipt-ink-text {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .receipt-paper-tear {
+    height: 8px;
+    margin: 0;
+    background: linear-gradient(135deg, transparent 5px, #b99a72 5px, #b99a72 6px, transparent 6px) 0 0 / 12px 8px repeat-x;
+    opacity: .75;
+  }
+  @media (max-width: 760px) {
+    .menu-photo-dialog { width: calc(100vw - 14px); max-height: 95vh; }
+    .receipt-scene { padding: 7px 3px 15px; }
+    .receipt-printer { width: 90%; padding: 10px 13px 0; }
+    .receipt-printer-topline { font-size: 10px; }
+    .receipt-paper { width: 86%; }
+    .menu-photo-dialog-inner { padding: 13px 11px 17px; }
+    .menu-photo-image { max-height: 54vh; border-width: 4px; }
+    .menu-photo-ingredients { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-photo-dialog .receipt-paper,
+    .menu-photo-dialog .menu-photo-title,
+    .menu-photo-dialog .menu-photo-image,
+    .menu-photo-dialog .menu-photo-ingredients {
+      animation: none !important;
+      clip-path: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -4316,11 +4524,20 @@
       </div>
     </section>
     <dialog class="menu-photo-dialog" id="menu-photo-dialog" aria-labelledby="menu-photo-title">
-      <div class="menu-photo-dialog-inner">
-        <button class="menu-photo-close" id="menu-photo-close" type="button" aria-label="Close photo"><span data-i18n="close">CLOSE</span><b aria-hidden="true">×</b></button>
-        <h3 class="menu-photo-title" id="menu-photo-title"></h3>
-        <img class="menu-photo-image" id="menu-photo-image" alt="" />
-        <p class="menu-photo-ingredients" id="menu-photo-ingredients"></p>
+      <div class="receipt-scene">
+        <div class="receipt-printer" aria-hidden="true">
+          <div class="receipt-printer-topline"><span class="receipt-printer-rivet"></span><span>NY.CHOPPERS</span><span class="receipt-printer-rivet"></span></div>
+          <div class="receipt-printer-slot"></div>
+        </div>
+        <div class="receipt-paper" id="menu-receipt-paper">
+          <div class="menu-photo-dialog-inner">
+            <button class="menu-photo-close" id="menu-photo-close" type="button" aria-label="Close photo"><span data-i18n="close">CLOSE</span><b aria-hidden="true">×</b></button>
+            <h3 class="menu-photo-title" id="menu-photo-title"></h3>
+            <img class="menu-photo-image" id="menu-photo-image" alt="" />
+            <p class="menu-photo-ingredients" id="menu-photo-ingredients"></p>
+          </div>
+          <div class="receipt-paper-tear" aria-hidden="true"></div>
+        </div>
       </div>
     </dialog>
   </main>
@@ -4427,13 +4644,23 @@
         menuDialogIngredients.textContent = ingredients;
         menuDialogImage.src = menuPhotoSources[photoKey];
         menuDialogImage.alt = title + ' sandwich';
-        if (typeof menuDialog.showModal === 'function') menuDialog.showModal();
+        menuDialog.classList.remove('is-printing');
+        if (typeof menuDialog.showModal === 'function') {
+          menuDialog.showModal();
+          // Start the receipt feed on the next paint so the printer is visible first.
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (menuDialog.open) menuDialog.classList.add('is-printing');
+          }));
+        }
       });
     });
 
     menuDialogClose.addEventListener('click', () => menuDialog.close());
     menuDialog.addEventListener('click', (event) => {
       if (event.target === menuDialog) menuDialog.close();
+    });
+    menuDialog.addEventListener('close', () => {
+      menuDialog.classList.remove('is-printing');
     });
   </script>
 
