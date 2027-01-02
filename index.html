@@ -4334,9 +4334,12 @@
   .menu-photo-dialog .receipt-paper {
     height: auto;
     overflow: hidden;
-    clip-path: none !important;
+    clip-path: inset(0 0 100% 0);
     transform: none !important;
     will-change: auto;
+  }
+  .menu-photo-dialog.is-printing .receipt-paper {
+    will-change: clip-path;
   }
   .menu-photo-dialog.is-printing .receipt-paper {
     animation: none !important;
@@ -4849,9 +4852,19 @@
       menuDialogImage.alt = `${title} sandwich poster`;
 
       if (menuReceiptPaper) {
-        menuReceiptPaper.style.height = '0px';
+        // Keep the full ticket laid out from the start; only its visible area is revealed.
+        // This avoids per-frame height changes and the associated layout/reflow stutter.
+        menuReceiptPaper.style.height = 'auto';
         menuReceiptPaper.style.overflow = 'hidden';
+        menuReceiptPaper.style.clipPath = 'inset(0 0 100% 0)';
+        menuReceiptPaper.style.willChange = 'auto';
       }
+
+      // Pin the printer near the top of the viewport before opening the dialog.
+      // Native dialog centering otherwise places it halfway down the screen.
+      const printerDialogTop = Math.max(10, Math.min(18, Math.round(window.innerHeight * 0.015)));
+      menuDialog.style.setProperty('--receipt-dialog-top', `${printerDialogTop}px`);
+      menuDialog.classList.add('is-printing');
       if (!menuDialog.open) menuDialog.showModal();
       menuDialog.setAttribute('aria-busy', 'true');
 
@@ -4881,31 +4894,28 @@
         return;
       }
 
-      // Measure the complete ticket while un-clipped, then feed it from zero height.
+      // Reveal the pre-laid-out receipt from the printer slot downward.
+      // Animating a clip edge is cheaper than changing element height every frame.
       menuReceiptPaper.style.height = 'auto';
-      const fullPaperHeight = Math.ceil(menuReceiptPaper.getBoundingClientRect().height);
-      menuReceiptPaper.style.height = '0px';
-
-      // Record the printer's current screen position before the paper expands.
-      // Pinning the dialog to this top coordinate prevents native <dialog> centering
-      // from moving the machine upward as its contents become taller.
-      const printerDialogTop = Math.max(8, Math.round(menuDialog.getBoundingClientRect().top));
-      menuDialog.style.setProperty('--receipt-dialog-top', `${printerDialogTop}px`);
-      menuDialog.classList.add('is-printing');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduceMotion || !menuReceiptPaper.animate) {
-        menuReceiptPaper.style.height = 'auto';
+        menuReceiptPaper.style.clipPath = 'inset(0)';
         menuDialog.removeAttribute('aria-busy');
         return;
       }
 
+      menuReceiptPaper.style.willChange = 'clip-path';
       receiptFeedAnimation = menuReceiptPaper.animate(
-        [{ height: '0px' }, { height: `${fullPaperHeight}px` }],
-        { duration: 3500, easing: 'linear', fill: 'forwards' }
+        [
+          { clipPath: 'inset(0 0 100% 0)' },
+          { clipPath: 'inset(0 0 0 0)' }
+        ],
+        { duration: 2800, easing: 'linear', fill: 'forwards' }
       );
       receiptFeedAnimation.onfinish = () => {
         if (requestId !== receiptRequestId || !menuDialog.open) return;
-        menuReceiptPaper.style.height = 'auto';
+        menuReceiptPaper.style.clipPath = 'inset(0)';
+        menuReceiptPaper.style.willChange = 'auto';
         cancelReceiptFeed();
         menuDialog.removeAttribute('aria-busy');
       };
@@ -4928,7 +4938,11 @@
       menuDialog.classList.remove('is-printing');
       menuDialog.style.removeProperty('--receipt-dialog-top');
       menuDialog.removeAttribute('aria-busy');
-      if (menuReceiptPaper) menuReceiptPaper.style.height = 'auto';
+      if (menuReceiptPaper) {
+        menuReceiptPaper.style.height = 'auto';
+        menuReceiptPaper.style.removeProperty('clip-path');
+        menuReceiptPaper.style.removeProperty('will-change');
+      }
       menuDialogImage.removeAttribute('src');
       menuDialogImage.style.display = '';
     });
